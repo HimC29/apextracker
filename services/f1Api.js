@@ -28,6 +28,7 @@ export async function getDriverStandings() {
     return list.map((d) => ({
         pos: d.position,
         driver: `${d.Driver.givenName} ${d.Driver.familyName}`,
+        constructor: d.Constructors[0]?.name,
         pts: d.points,
     }));
 }
@@ -41,9 +42,14 @@ export async function getLastRaceResults() {
     return {
         raceName: race.raceName,
         round: race.round,
+        date: race.date,
+        circuit: race.Circuit.circuitName,
         results: race.Results.map((r) => ({
             pos: r.position,
             driver: `${r.Driver.givenName} ${r.Driver.familyName}`,
+            constructor: r.Constructor.name,
+            time: r.Time ? r.Time.time : r.status,
+            points: r.points,
         })),
     };
 }

@@ -1,4 +1,4 @@
-import { StyleSheet, View, Image, Pressable, Linking, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, Image, Pressable, Linking, ScrollView, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '../../hooks/useTheme';
@@ -24,8 +24,8 @@ const Index = () => {
     return (
         <SafeAreaView
             style={{ flex: 1, backgroundColor: theme.background }}
-            edges={["top"]}>
-
+            edges={["top"]}
+        >
             <View style={[styles.header, { backgroundColor: Colors.dark.uiBackground }]}>
                 <Image source={require("../../assets/logo.png")} style={styles.logo} />
                 <View style={styles.textContainer}>
@@ -34,61 +34,65 @@ const Index = () => {
                 </View>
             </View>
 
-            <Card label="Next Race" style={[styles.card, { marginTop: 20 }]}>
-                {nextLoading && <AppText>Loading...</AppText>}
-                {nextError && <AppText>Couldn't load the next race</AppText>}
-                {!nextLoading && !nextError && !nextRace && (
-                    <AppText>The season has finished, see you next year!</AppText>
-                )}
-                {nextRace && (
-                    <>
-                        <AppText title style={{ fontSize: 14 }}>{nextRace.raceName}</AppText>
-                        <AppText>Round {nextRace.round} - {nextRace.date}</AppText>
-                    </>
-                )}
-            </Card>
+            <ScrollView contentContainerStyle={styles.container}>
+                <Card label="Next Race" style={styles.card}>
+                    {nextLoading && <AppText>Loading...</AppText>}
+                    {nextError && <AppText>Couldn't load the next race</AppText>}
+                    {!nextLoading && !nextError && !nextRace && (
+                        <AppText>Off season - Next calendar coming soon!</AppText>
+                    )}
+                    {nextRace && (
+                        <>
+                            <AppText title style={{ fontSize: 14 }}>{nextRace.raceName}</AppText>
+                            <AppText>Round {nextRace.round} - {nextRace.date}</AppText>
+                        </>
+                    )}
+                </Card>
 
-            <View style={isTablet ? styles.row : undefined}>
-                <LeaderboardCard
-                    label="Last Race"
-                    items={lastRace?.results}
-                    loading={lastLoading}
-                    error={lastError}
-                    errorMessage="Couldn't load the last race"
-                    theme={theme}
-                    style={[styles.card, isTablet && styles.rowCard]}
-                />
+                <View style={isTablet ? styles.row : undefined}>
+                    <LeaderboardCard
+                        label="Last Race"
+                        items={lastRace?.results.map((r) => ({
+                            ...r,
+                            rightText: r.time,
+                        }))}
+                        loading={lastLoading}
+                        error={lastError}
+                        errorMessage="Couldn't load the last race"
+                        theme={theme}
+                        style={[styles.card, isTablet && styles.rowCard]}
+                    />
 
-                <LeaderboardCard
-                    label="Championship"
-                    items={standings.map((d) => ({ ...d, rightText: `${d.pts} pts` }))}
-                    loading={standingsLoading}
-                    error={standingsError}
-                    errorMessage="Couldn't load standings"
-                    theme={theme}
-                    style={[styles.card, isTablet && styles.rowCard]}
-                />
-            </View>
+                    <LeaderboardCard
+                        label="Championship"
+                        items={standings.map((d) => ({ ...d, rightText: `${d.pts} pts` }))}
+                        loading={standingsLoading}
+                        error={standingsError}
+                        errorMessage="Couldn't load standings"
+                        theme={theme}
+                        style={[styles.card, isTablet && styles.rowCard]}
+                    />
+                </View>
 
-            <View style={styles.footer}>
-                <View style={styles.footerRow}>
-                    <Pressable onPress={() => Linking.openURL("https://github.com/HimC29")}>
-                        <AppText style={[styles.footerText, {
-                                color: theme.link,
-                                textDecorationLine: "underline",
-                            }]}>
-                            @HimC29
+                <View style={styles.footer}>
+                    <View style={styles.footerRow}>
+                        <Pressable onPress={() => Linking.openURL("https://github.com/HimC29")}>
+                            <AppText style={[styles.footerText, {
+                                    color: theme.link,
+                                    textDecorationLine: "underline",
+                                }]}>
+                                @HimC29
+                            </AppText>
+                        </Pressable>
+                        <AppText style={[styles.footerText, { color: theme.iconColor }]}>
+                            {" "}· MIT License
                         </AppText>
-                    </Pressable>
+                    </View>
                     <AppText style={[styles.footerText, { color: theme.iconColor }]}>
-                        {" "}· MIT License
+                        Not affiliated with F1 or FIA
                     </AppText>
                 </View>
-                <AppText style={[styles.footerText, { color: theme.iconColor }]}>
-                    Not affiliated with F1 or FIA
-                </AppText>
-            </View>
-
+            </ScrollView>
         </SafeAreaView>
     );
 };
@@ -96,6 +100,10 @@ const Index = () => {
 export default Index;
 
 const styles = StyleSheet.create({
+    container: {
+        padding: Spacing.ml,
+        flexGrow: 1,
+    },
     header: {
         flexDirection: "row",
         alignItems: "center",
@@ -108,28 +116,14 @@ const styles = StyleSheet.create({
     slogan: { fontSize: 14 },
     card: {
         marginBottom: 15,
-        marginHorizontal: 20,
     },
     row: {
         flexDirection: "row",
-        marginHorizontal: 20,
         gap: 15,
         alignItems: "flex-start",
     },
     rowCard: {
         flex: 1,
-        marginHorizontal: 0,
-    },
-    pos: {
-        width: 24,
-        fontWeight: "700",
-    },
-    driver: {
-        fontSize: 16,
-        flex: 1,
-    },
-    pts: {
-        fontWeight: "700",
     },
     footerRow: {
         flexDirection: "row",
