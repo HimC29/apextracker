@@ -1,17 +1,7 @@
-import { useState, useEffect } from "react";
 import { getLastRaceResults } from "../services/f1Api";
+import { useFetch } from "./useFetch";
 
 export function useLastRace() {
-    const [lastRace, setLastRace] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-
-    useEffect(() => {
-        getLastRaceResults()
-            .then(setLastRace)
-            .catch(setError)
-            .finally(() => setLoading(false));
-    }, []);
-
+    const { data: lastRace, loading, error } = useFetch(getLastRaceResults);
     return { lastRace, loading, error };
 }

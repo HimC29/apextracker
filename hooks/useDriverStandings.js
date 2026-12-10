@@ -1,17 +1,7 @@
-import { useState, useEffect } from "react";
 import { getDriverStandings } from "../services/f1Api";
+import { useFetch } from "./useFetch";
 
 export function useDriverStandings() {
-    const [standings, setStandings] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-
-    useEffect(() => {
-        getDriverStandings()
-            .then(setStandings)
-            .catch(setError)
-            .finally(() => setLoading(false));
-    }, []);
-
+    const { data: standings, loading, error } = useFetch(getDriverStandings, []);
     return { standings, loading, error };
 }

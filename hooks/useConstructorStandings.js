@@ -1,17 +1,7 @@
-import { useState, useEffect } from "react";
 import { getConstructorStandings } from "../services/f1Api";
+import { useFetch } from "./useFetch";
 
 export function useConstructorStandings() {
-    const [standings, setStandings] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-
-    useEffect(() => {
-        getConstructorStandings()
-            .then(setStandings)
-            .catch(setError)
-            .finally(() => setLoading(false));
-    }, []);
-
+    const { data: standings, loading, error } = useFetch(getConstructorStandings, []);
     return { standings, loading, error };
 }
