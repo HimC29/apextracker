@@ -56,7 +56,9 @@ const styles = StyleSheet.create({
         paddingVertical: Spacing.sm,
     },
     pos: {
-        width: 28,
+        width: 22,
+        marginRight: Spacing.md,
+        textAlign: 'center',
         fontWeight: '700',
         fontSize: 15,
     },

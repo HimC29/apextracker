@@ -48,7 +48,7 @@ export async function getLastRaceResults() {
             pos: r.position,
             driver: `${r.Driver.givenName} ${r.Driver.familyName}`,
             constructor: r.Constructor.name,
-            time: r.Time ? r.Time.time : r.status,
+            time: r.status === "Finished" && r.Time ? r.Time.time : r.status,
             points: r.points,
         })),
     };
