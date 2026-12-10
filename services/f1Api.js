@@ -64,3 +64,17 @@ export async function getLastRaceResults() {
         })),
     };
 }
+
+export async function getSeasonCalendar(year = "current") {
+    const data = await request(`/${year}.json`);
+    const races = data.RaceTable.Races;
+    return races.map((r) => ({
+        round: r.round,
+        raceName: r.raceName,
+        circuit: r.Circuit.circuitName,
+        locality: r.Circuit.Location.locality,
+        country: r.Circuit.Location.country,
+        date: r.date,
+        time: r.time || null,
+    }));
+}
