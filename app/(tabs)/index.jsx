@@ -1,11 +1,11 @@
-import { StyleSheet, View, Image, Pressable, Linking } from 'react-native'
+import { StyleSheet, View, Image, Pressable, Linking, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '../../hooks/useTheme';
 import { Spacing, Colors } from '../../constants/Theme';
 import AppText from '../../components/AppText';
-import Card from '../../components/Card'
-import LeaderboardCard from '../../components/LeaderboardCard'
+import Card from '../../components/Card';
+import LeaderboardCard from '../../components/LeaderboardCard';
 
 import { useNextRace } from '../../hooks/useNextRace';
 import { useLastRace } from '../../hooks/useLastRace';
@@ -14,6 +14,9 @@ import { useDriverStandings } from '../../hooks/useDriverStandings';
 
 const Index = () => {
     const theme = useTheme();
+    const { width } = useWindowDimensions();
+    const isTablet = width >= 768;
+
     const { nextRace, loading: nextLoading, error: nextError } = useNextRace();
     const { lastRace, loading: lastLoading, error: lastError } = useLastRace();
     const { standings, loading: standingsLoading, error: standingsError } = useDriverStandings();
@@ -24,7 +27,7 @@ const Index = () => {
             edges={["top"]}>
 
             <View style={[styles.header, { backgroundColor: Colors.dark.uiBackground }]}>
-                <Image source={require("../../assets/logo.png")} style={styles.logo}/>
+                <Image source={require("../../assets/logo.png")} style={styles.logo} />
                 <View style={styles.textContainer}>
                     <AppText title style={{ color: Colors.dark.title }}>ApexTracker</AppText>
                     <AppText style={[styles.slogan, { color: Colors.dark.text }]}>Your F1 data hub</AppText>
@@ -45,25 +48,27 @@ const Index = () => {
                 )}
             </Card>
 
-            <LeaderboardCard
-                label="Last Race"
-                items={lastRace?.results}
-                loading={lastLoading}
-                error={lastError}
-                errorMessage="Couldn't load the last race"
-                theme={theme}
-                style={styles.card}
-            />
+            <View style={isTablet ? styles.row : undefined}>
+                <LeaderboardCard
+                    label="Last Race"
+                    items={lastRace?.results}
+                    loading={lastLoading}
+                    error={lastError}
+                    errorMessage="Couldn't load the last race"
+                    theme={theme}
+                    style={[styles.card, isTablet && styles.rowCard]}
+                />
 
-            <LeaderboardCard
-                label="Championship"
-                items={standings.map((d) => ({ ...d, rightText: `${d.pts} pts` }))}
-                loading={standingsLoading}
-                error={standingsError}
-                errorMessage="Couldn't load standings"
-                theme={theme}
-                style={styles.card}
-            />
+                <LeaderboardCard
+                    label="Championship"
+                    items={standings.map((d) => ({ ...d, rightText: `${d.pts} pts` }))}
+                    loading={standingsLoading}
+                    error={standingsError}
+                    errorMessage="Couldn't load standings"
+                    theme={theme}
+                    style={[styles.card, isTablet && styles.rowCard]}
+                />
+            </View>
 
             <View style={styles.footer}>
                 <View style={styles.footerRow}>
@@ -85,10 +90,10 @@ const Index = () => {
             </View>
 
         </SafeAreaView>
-    )
-}
+    );
+};
 
-export default Index
+export default Index;
 
 const styles = StyleSheet.create({
     header: {
@@ -103,11 +108,17 @@ const styles = StyleSheet.create({
     slogan: { fontSize: 14 },
     card: {
         marginBottom: 15,
-        marginHorizontal: 20
+        marginHorizontal: 20,
     },
     row: {
         flexDirection: "row",
-        alignItems: "center",
+        marginHorizontal: 20,
+        gap: 15,
+        alignItems: "flex-start",
+    },
+    rowCard: {
+        flex: 1,
+        marginHorizontal: 0,
     },
     pos: {
         width: 24,
@@ -132,4 +143,4 @@ const styles = StyleSheet.create({
     footerText: {
         fontSize: 11,
     },
-})
+});
