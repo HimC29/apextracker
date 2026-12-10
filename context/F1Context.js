@@ -17,7 +17,6 @@ export function F1Provider({ children }) {
     const [refreshing, setRefreshing] = useState(false);
 
     const refreshAll = useCallback(async () => {
-        console.log("REFRESH FIRED");
         setRefreshing(true);
         await Promise.all([
             nextRace.refetch(),

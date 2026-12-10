@@ -1,3 +1,4 @@
+import { useState, useCallback } from "react";
 import { StyleSheet, ScrollView, RefreshControl } from "react-native";
 import { Spacing, Colors } from "../constants/Theme";
 import { useTheme } from "../hooks/useTheme";
@@ -10,10 +11,20 @@ export default function RefreshScrollView({
     onRefresh,
 }) {
     const theme = useTheme();
-    const { refreshing: defaultRefreshing, refreshAll } = useF1Data();
+    const { refreshAll } = useF1Data();
+    const [localRefreshing, setLocalRefreshing] = useState(false);
 
-    const isRefreshing = refreshing !== undefined ? refreshing : defaultRefreshing;
-    const handleRefresh = onRefresh || refreshAll;
+    const handleRefresh = useCallback(async () => {
+        if (onRefresh) {
+            await onRefresh();
+            return;
+        }
+        setLocalRefreshing(true);
+        await refreshAll();
+        setLocalRefreshing(false);
+    }, [onRefresh, refreshAll]);
+
+    const isRefreshing = refreshing !== undefined ? refreshing : localRefreshing;
 
     return (
         <ScrollView
