@@ -6,6 +6,8 @@ import { useDriverStandings } from '../../hooks/useDriverStandings';
 import { useConstructorStandings } from '../../hooks/useConstructorStandings';
 import AppText from '../../components/AppText';
 import Leaderboard from '../../components/Leaderboard';
+import SegmentedToggle from '../../components/SegmentedToggle';
+import RefreshScrollView from '../../components/RefreshScrollView';
 
 const Standings = () => {
     const theme = useTheme();
@@ -33,42 +35,15 @@ const Standings = () => {
               }));
 
     return (
-        <ScrollView contentContainerStyle={styles.container}>
-            <View style={[styles.toggleContainer, { backgroundColor: theme.uiBackground }]}>
-                <Pressable
-                    onPress={() => setTab('drivers')}
-                    style={[
-                        styles.toggleButton,
-                        tab === 'drivers' && { backgroundColor: Colors.primary },
-                    ]}
-                >
-                    <AppText
-                        style={[
-                            styles.toggleText,
-                            { color: tab === 'drivers' ? '#FFFFFF' : theme.text },
-                        ]}
-                    >
-                        Drivers
-                    </AppText>
-                </Pressable>
-
-                <Pressable
-                    onPress={() => setTab('constructors')}
-                    style={[
-                        styles.toggleButton,
-                        tab === 'constructors' && { backgroundColor: Colors.primary },
-                    ]}
-                >
-                    <AppText
-                        style={[
-                            styles.toggleText,
-                            { color: tab === 'constructors' ? '#FFFFFF' : theme.text },
-                        ]}
-                    >
-                        Constructors
-                    </AppText>
-                </Pressable>
-            </View>
+        <RefreshScrollView>
+            <SegmentedToggle
+                value={tab}
+                onChange={setTab}
+                options={[
+                    { label: "Drivers", value: "drivers" },
+                    { label: "Constructors", value: "constructors" },
+                ]}
+            />
 
             {loading && <AppText>Loading standings...</AppText>}
             {error && <AppText>Couldn't load standings</AppText>}
@@ -79,7 +54,7 @@ const Standings = () => {
                     items={items}
                 />
             )}
-        </ScrollView>
+        </RefreshScrollView>
     );
 };
 
@@ -88,21 +63,5 @@ export default Standings;
 const styles = StyleSheet.create({
     container: {
         padding: Spacing.ml,
-    },
-    toggleContainer: {
-        flexDirection: 'row',
-        borderRadius: 10,
-        padding: 4,
-        marginBottom: Spacing.md,
-    },
-    toggleButton: {
-        flex: 1,
-        paddingVertical: Spacing.sm,
-        borderRadius: 8,
-        alignItems: 'center',
-    },
-    toggleText: {
-        fontWeight: '700',
-        fontSize: 14,
     },
 });

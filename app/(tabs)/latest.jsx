@@ -4,13 +4,14 @@ import { useTheme } from '../../hooks/useTheme';
 import { useLastRace } from '../../hooks/useLastRace';
 import AppText from '../../components/AppText';
 import Leaderboard from '../../components/Leaderboard';
+import RefreshScrollView from '../../components/RefreshScrollView';
 
 const Latest = () => {
     const theme = useTheme();
     const { lastRace, loading, error } = useLastRace();
 
     return (
-        <ScrollView contentContainerStyle={styles.container}>
+        <RefreshScrollView>
             {loading && <AppText>Loading latest results...</AppText>}
             {error && <AppText>Couldn't load the latest results</AppText>}
 
@@ -37,7 +38,7 @@ const Latest = () => {
                     />
                 </>
             )}
-        </ScrollView>
+        </RefreshScrollView>
     );
 };
 

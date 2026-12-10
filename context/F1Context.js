@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useState, useCallback } from "react";
 import { useFetch } from "../hooks/useFetch";
 import {
     getNextRace,
@@ -14,6 +14,19 @@ export function F1Provider({ children }) {
     const lastRace = useFetch(getLastRaceResults);
     const driverStandings = useFetch(getDriverStandings, []);
     const constructorStandings = useFetch(getConstructorStandings, []);
+    const [refreshing, setRefreshing] = useState(false);
+
+    const refreshAll = useCallback(async () => {
+        console.log("REFRESH FIRED");
+        setRefreshing(true);
+        await Promise.all([
+            nextRace.refetch(),
+            lastRace.refetch(),
+            driverStandings.refetch(),
+            constructorStandings.refetch(),
+        ]);
+        setRefreshing(false);
+    }, [nextRace.refetch, lastRace.refetch, driverStandings.refetch, constructorStandings.refetch]);
 
     return (
         <F1Context.Provider
@@ -22,6 +35,8 @@ export function F1Provider({ children }) {
                 lastRace,
                 driverStandings,
                 constructorStandings,
+                refreshing,
+                refreshAll,
             }}
         >
             {children}

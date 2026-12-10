@@ -10,7 +10,7 @@ import LeaderboardCard from '../../components/LeaderboardCard';
 import { useNextRace } from '../../hooks/useNextRace';
 import { useLastRace } from '../../hooks/useLastRace';
 import { useDriverStandings } from '../../hooks/useDriverStandings';
-
+import RefreshScrollView from '../../components/RefreshScrollView';
 
 const Index = () => {
     const theme = useTheme();
@@ -34,7 +34,7 @@ const Index = () => {
                 </View>
             </View>
 
-            <ScrollView contentContainerStyle={styles.container}>
+            <RefreshScrollView>
                 <Card label="Next Race" style={styles.card}>
                     {nextLoading && <AppText>Loading...</AppText>}
                     {nextError && <AppText>Couldn't load the next race</AppText>}
@@ -92,7 +92,7 @@ const Index = () => {
                         Not affiliated with F1 or FIA
                     </AppText>
                 </View>
-            </ScrollView>
+            </RefreshScrollView>
         </SafeAreaView>
     );
 };
