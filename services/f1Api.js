@@ -33,6 +33,17 @@ export async function getDriverStandings() {
     }));
 }
 
+export async function getConstructorStandings() {
+    const data = await request(`/current/constructorStandings.json`);
+    const list = data.StandingsTable.StandingsLists[0].ConstructorStandings;
+    return list.map((c) => ({
+        pos: c.position,
+        team: c.Constructor.name,
+        wins: c.wins,
+        pts: c.points,
+    }));
+}
+
 export async function getLastRaceResults() {
     const data = await request("/current/last/results.json");
     const race = data.RaceTable.Races[0];
