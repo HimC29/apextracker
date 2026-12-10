@@ -1,5 +1,6 @@
 import { StyleSheet, View, Image, Pressable, Linking, ScrollView, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 
 import { useTheme } from '../../hooks/useTheme';
 import { Spacing, Colors } from '../../constants/Theme';
@@ -16,6 +17,7 @@ const Index = () => {
     const theme = useTheme();
     const { width } = useWindowDimensions();
     const isTablet = width >= 768;
+    const router = useRouter();
 
     const { nextRace, loading: nextLoading, error: nextError } = useNextRace();
     const { lastRace, loading: lastLoading, error: lastError } = useLastRace();
@@ -35,7 +37,7 @@ const Index = () => {
             </View>
 
             <RefreshScrollView>
-                <Card label="Next Race" style={styles.card}>
+                <Card label="Next Race" onPress={() => router.push('/calendar')} style={styles.card}>
                     {nextLoading && <AppText>Loading...</AppText>}
                     {nextError && <AppText>Couldn't load the next race</AppText>}
                     {!nextLoading && !nextError && !nextRace && (
@@ -61,6 +63,7 @@ const Index = () => {
                         errorMessage="Couldn't load the last race"
                         theme={theme}
                         style={[styles.card, isTablet && styles.rowCard]}
+                        onPress={() => router.push('/latest')}
                     />
 
                     <LeaderboardCard
@@ -71,6 +74,7 @@ const Index = () => {
                         errorMessage="Couldn't load standings"
                         theme={theme}
                         style={[styles.card, isTablet && styles.rowCard]}
+                        onPress={() => router.push('/standings')}
                     />
                 </View>
 

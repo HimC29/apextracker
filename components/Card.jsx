@@ -1,17 +1,34 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, Pressable } from 'react-native';
 import { useTheme } from '../hooks/useTheme';
 import { Colors } from '../constants/Theme';
 
-const Card = ({ label, children, style }) => {
+const Card = ({ label, onPress, children, style }) => {
     const theme = useTheme();
     const styles = createStyles(theme);
 
-    return (
-        <View style={[styles.card, style]}>
+    const content = (
+        <>
             {label && <Text style={styles.label}>{label}</Text>}
             {children}
-        </View>
+        </>
     );
+
+    if (onPress) {
+        return (
+            <Pressable
+                onPress={onPress}
+                style={({ pressed }) => [
+                    styles.card,
+                    style,
+                    pressed && { opacity: 0.75 },
+                ]}
+            >
+                {content}
+            </Pressable>
+        );
+    }
+
+    return <View style={[styles.card, style]}>{content}</View>;
 };
 
 export default Card;
@@ -32,5 +49,5 @@ const createStyles = (theme) => StyleSheet.create({
         letterSpacing: 1,
         textTransform: 'uppercase',
         marginBottom: 8,
-    }
+    },
 });

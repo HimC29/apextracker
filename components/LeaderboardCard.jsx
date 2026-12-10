@@ -1,13 +1,13 @@
 import { View, StyleSheet } from "react-native";
 import Card from "./Card";
 import AppText from "./AppText";
-import { Spacing } from "../constants/Theme";
+import { Spacing, Colors } from "../constants/Theme";
 
-export default function LeaderboardCard({ label, items, loading, error, errorMessage, theme, style }) {
+export default function LeaderboardCard({ label, items, loading, error, errorMessage, theme, onPress, style }) {
     const previewItems = items ? items.slice(0, 3) : [];
 
     return (
-        <Card label={label} style={style}>
+        <Card label={label} onPress={onPress} style={style}>
             {loading && <AppText>Loading...</AppText>}
             {error && <AppText>{errorMessage}</AppText>}
             {previewItems.length > 0 && (
@@ -48,6 +48,10 @@ export default function LeaderboardCard({ label, items, loading, error, errorMes
                             </View>
                         </View>
                     ))}
+
+                    {onPress && (
+                        <AppText style={styles.viewAll}>View all →</AppText>
+                    )}
                 </View>
             )}
         </Card>
@@ -87,5 +91,12 @@ const styles = StyleSheet.create({
     rightSubtext: {
         fontSize: 11,
         marginTop: 1,
+    },
+    viewAll: {
+        color: Colors.primary,
+        fontSize: 12,
+        fontWeight: "700",
+        marginTop: Spacing.sm,
+        marginLeft: 24,
     },
 });
