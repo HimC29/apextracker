@@ -1,7 +1,6 @@
-import { getConstructorStandings } from "../services/f1Api";
-import { useFetch } from "./useFetch";
+import { useF1Data } from "../context/F1Context";
 
 export function useConstructorStandings() {
-    const { data: standings, loading, error } = useFetch(getConstructorStandings, []);
+    const { data: standings, loading, error } = useF1Data().constructorStandings;
     return { standings, loading, error };
 }
