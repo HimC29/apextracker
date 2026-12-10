@@ -1,20 +1,26 @@
-import { useState } from 'react';
-import { StyleSheet, ScrollView, View, Pressable } from 'react-native';
-import { Spacing, Colors } from '../../constants/Theme';
+import { useState, useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Spacing } from '../../constants/Theme';
 import { useTheme } from '../../hooks/useTheme';
 import { useDriverStandings } from '../../hooks/useDriverStandings';
 import { useConstructorStandings } from '../../hooks/useConstructorStandings';
 import AppText from '../../components/AppText';
 import Leaderboard from '../../components/Leaderboard';
-import SegmentedToggle from '../../components/SegmentedToggle';
 import RefreshScrollView from '../../components/RefreshScrollView';
+import SegmentedToggle from '../../components/SegmentedToggle';
 
 const Standings = () => {
     const theme = useTheme();
     const [tab, setTab] = useState('drivers');
+    const scrollRef = useRef(null);
 
     const { standings: driverStandings, loading: driverLoading, error: driverError } = useDriverStandings();
     const { standings: constructorStandings, loading: constructorLoading, error: constructorError } = useConstructorStandings();
+
+    const handleTabChange = (newTab) => {
+        setTab(newTab);
+        scrollRef.current?.scrollTo({ y: 0, animated: false });
+    };
 
     const loading = tab === 'drivers' ? driverLoading : constructorLoading;
     const error = tab === 'drivers' ? driverError : constructorError;
@@ -35,33 +41,43 @@ const Standings = () => {
               }));
 
     return (
-        <RefreshScrollView>
-            <SegmentedToggle
-                value={tab}
-                onChange={setTab}
-                options={[
-                    { label: "Drivers", value: "drivers" },
-                    { label: "Constructors", value: "constructors" },
-                ]}
-            />
-
-            {loading && <AppText>Loading standings...</AppText>}
-            {error && <AppText>Couldn't load standings</AppText>}
-
-            {!loading && !error && items.length > 0 && (
-                <Leaderboard
-                    label={tab === 'drivers' ? 'Driver Standings' : 'Constructor Standings'}
-                    items={items}
+        <View style={[styles.screen, { backgroundColor: theme.background }]}>
+            <View style={[styles.toggleBar, { borderBottomColor: theme.border }]}>
+                <SegmentedToggle
+                    value={tab}
+                    onChange={handleTabChange}
+                    style={{ marginBottom: 0 }}
+                    options={[
+                        { label: 'Drivers', value: 'drivers' },
+                        { label: 'Constructors', value: 'constructors' },
+                    ]}
                 />
-            )}
-        </RefreshScrollView>
+            </View>
+
+            <RefreshScrollView scrollRef={scrollRef}>
+                {loading && <AppText>Loading standings...</AppText>}
+                {error && <AppText>Couldn't load standings</AppText>}
+
+                {!loading && !error && items.length > 0 && (
+                    <Leaderboard
+                        label={tab === 'drivers' ? 'Driver Standings' : 'Constructor Standings'}
+                        items={items}
+                    />
+                )}
+            </RefreshScrollView>
+        </View>
     );
 };
 
 export default Standings;
 
 const styles = StyleSheet.create({
-    container: {
-        padding: Spacing.ml,
+    screen: {
+        flex: 1,
+    },
+    toggleBar: {
+        paddingHorizontal: Spacing.ml,
+        paddingVertical: Spacing.md,
+        borderBottomWidth: 1,
     },
 });

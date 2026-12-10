@@ -9,6 +9,7 @@ export default function RefreshScrollView({
     contentContainerStyle,
     refreshing,
     onRefresh,
+    scrollRef,
 }) {
     const theme = useTheme();
     const { refreshAll } = useF1Data();
@@ -28,6 +29,7 @@ export default function RefreshScrollView({
 
     return (
         <ScrollView
+            ref={scrollRef}
             style={{ flex: 1 }}
             contentContainerStyle={[styles.container, contentContainerStyle]}
             refreshControl={
