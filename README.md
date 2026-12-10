@@ -2,24 +2,24 @@
 
 A cross-platform Formula 1 companion app built with React Native and Expo for tracking race results, championship standings, schedules, and historical Grand Prix data.
 
-This is an early-stage hobby project — the Home dashboard, Latest race results, and Championship standings screens are working, while the remaining tabs are still being built out. See the roadmap below for what's done and what's planned.
+This is an early-stage hobby project — the Home dashboard, Latest race results, Championship standings, and Season calendar screens are working, while the History tab is still being built out. See the roadmap below for what's done and what's planned.
 
 ---
 
 ## Status
 
 Working right now:
-- Home dashboard with the upcoming race (plus off-season fallback), podium preview of the last race, and top-3 driver standings
+- Home dashboard with pressable preview cards for the upcoming race (plus off-season fallback), podium preview of the last race, and top-3 driver standings that navigate directly to Calendar, Latest, and Standings
 - Responsive tablet layout on the Home screen that places the Last Race and Championship cards side by side on screens `>= 768px`
 - Latest race results screen showing full classification with constructor, finishing time/lapped status, and points earned
-- Standings screen with a segmented toggle to switch between full Driver and Constructor standings
+- Standings screen with a sticky segmented toggle to switch between full Driver and Constructor standings
+- Calendar screen defaulting to the current season schedule with a sticky horizontal year selector, in-memory season caching, and Completed/Upcoming badges
 - Shared client-side caching via `F1Context` and `useFetch` so tab switches happen instantaneously without duplicate API calls
 - Pull-to-refresh (`RefreshScrollView`) across all active screens to fetch updated results on demand
 - Automatic light and dark theme support via `useTheme` and centralized color/spacing tokens
 - Live F1 data fetched from the [Jolpica F1 API](https://jolpi.ca)
 
 Not built yet:
-- Calendar screen defaulting to the current season schedule with a year selector for other seasons
 - History screen with a season and Grand Prix picker to view both Qualifying and Race results
 
 ---
