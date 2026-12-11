@@ -25,8 +25,11 @@ export default function RefreshScrollView({
             return;
         }
         setLocalRefreshing(true);
-        await refreshAll();
-        setLocalRefreshing(false);
+        try {
+            await refreshAll();
+        } finally {
+            setLocalRefreshing(false);
+        }
     }, [onRefresh, refreshAll]);
 
     // Let a parent control the spinner while still supporting refreshes handled here.

@@ -8,7 +8,7 @@ import { useCalendar } from '../../hooks/useCalendar';
 import AppText from '../../components/AppText';
 import Card from '../../components/Card';
 import RefreshScrollView from '../../components/RefreshScrollView';
-import { formatLocalDate, formatLocalTime } from '../../utils/time';
+import { formatLocalDate, formatLocalTime, localDateString } from '../../utils/time';
 
 const CURRENT_YEAR = new Date().getFullYear();
 // The first world championship was 1950, so 1949 is the exclusive lower bound.
@@ -34,7 +34,7 @@ const Calendar = () => {
         setRefreshing(false);
     }, [refetch]);
 
-    const today = new Date().toISOString().split('T')[0];
+    const today = localDateString();
 
     const nextRound =
         selectedYear === String(CURRENT_YEAR)

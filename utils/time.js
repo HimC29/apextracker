@@ -7,3 +7,6 @@ export const formatLocalTime = (d) =>
 
 export const formatLocalDay = (d) =>
     d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+
+export const localDateString = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

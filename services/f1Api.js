@@ -26,7 +26,9 @@ export async function getNextRace() {
 
 export async function getDriverStandings() {
     const data = await request(`/current/driverStandings.json`);
-    const list = data.StandingsTable.StandingsLists[0].DriverStandings;
+    const lists = data?.StandingsTable?.StandingsLists ?? [];
+    if (!lists.length) return [];
+    const list = lists[0].DriverStandings;
     return list.map((d) => ({
         pos: d.position,
         driver: `${d.Driver.givenName} ${d.Driver.familyName}`,
@@ -37,7 +39,9 @@ export async function getDriverStandings() {
 
 export async function getConstructorStandings() {
     const data = await request(`/current/constructorStandings.json`);
-    const list = data.StandingsTable.StandingsLists[0].ConstructorStandings;
+    const lists = data?.StandingsTable?.StandingsLists ?? [];
+    if (!lists.length) return [];
+    const list = lists[0].ConstructorStandings;
     return list.map((c) => ({
         pos: c.position,
         team: c.Constructor.name,
