@@ -1,11 +1,13 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { StyleSheet, ScrollView, View, Pressable } from 'react-native';
+
 import { Spacing, Colors } from '../../constants/Theme';
 import { useTheme } from '../../hooks/useTheme';
 import { useCalendar } from '../../hooks/useCalendar';
 import AppText from '../../components/AppText';
 import Card from '../../components/Card';
 import RefreshScrollView from '../../components/RefreshScrollView';
+import { formatLocalDate, formatLocalTime } from '../../utils/time';
 
 const CURRENT_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: CURRENT_YEAR - 1949 }, (_, i) => String(CURRENT_YEAR - i));
@@ -128,6 +130,7 @@ const Calendar = () => {
                     races.map((race) => {
                         const isPast = race.date < today;
                         const shouldDim = isPast && nextRound != null;
+                        const start = race.startsAt ? new Date(race.startsAt) : null;
                         return (
                             <View
                                 key={race.round}
@@ -161,7 +164,11 @@ const Calendar = () => {
                                     <AppText style={[styles.circuit, { color: theme.iconColor }]}>
                                         {race.circuit} · {race.locality}, {race.country}
                                     </AppText>
-                                    <AppText style={styles.date}>{formatDate(race.date)}</AppText>
+                                    <AppText style={styles.date}>
+                                        {start
+                                            ? `${formatLocalDate(start)} · ${formatLocalTime(start)}`
+                                            : formatDate(race.date)}
+                                    </AppText>
                                 </Card>
                             </View>
                         );

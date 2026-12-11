@@ -65,9 +65,28 @@ export async function getLastRaceResults() {
     };
 }
 
+const SESSIONS = [
+    ["FirstPractice", "Practice 1"],
+    ["SecondPractice", "Practice 2"],
+    ["ThirdPractice", "Practice 3"],
+    ["SprintQualifying", "Sprint Qualifying"],
+    ["SprintShootout", "Sprint Shootout"],
+    ["Sprint", "Sprint"],
+    ["Qualifying", "Qualifying"],
+];
+
+const MIN_TIME_YEAR = 2007;
+
+function toUtcIso(date, time) {
+    if (!date || !time) return null;
+    return `${date}T${time.endsWith("Z") ? time : time + "Z"}`;
+}
+
 export async function getSeasonCalendar(year = "current") {
     const data = await request(`/${year}.json`);
     const races = data.RaceTable.Races;
+    const trustTimes = year === "current" || Number(year) >= MIN_TIME_YEAR;
+
     return races.map((r) => ({
         round: r.round,
         raceName: r.raceName,
@@ -75,6 +94,16 @@ export async function getSeasonCalendar(year = "current") {
         locality: r.Circuit.Location.locality,
         country: r.Circuit.Location.country,
         date: r.date,
-        time: r.time || null,
+        startsAt: trustTimes ? toUtcIso(r.date, r.time) : null,
+        sessions: trustTimes
+            ? SESSIONS
+                  .filter(([key]) => r[key])
+                  .map(([key, name]) => ({
+                      name,
+                      startsAt: toUtcIso(r[key].date, r[key].time),
+                  }))
+                  .filter((s) => s.startsAt)
+                  .sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))
+            : [],
     }));
 }
