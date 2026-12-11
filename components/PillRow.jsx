@@ -19,6 +19,8 @@ export default function PillRow({ options, value, onChange, compact = false }) {
                     <Pressable
                         key={option.value}
                         onPress={() => onChange(option.value)}
+                        // Compact pills are shorter, so grow the touch target without adding height.
+                        hitSlop={compact ? { top: 10, bottom: 10, left: 4, right: 4 } : undefined}
                         style={[
                             styles.pill,
                             // Compact mode tightens the pill for dense toolbars without shrinking text.

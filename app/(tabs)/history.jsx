@@ -37,8 +37,11 @@ const History = () => {
     const finishedRaces = calendarLoading
         ? []
         : races.filter((race) => race.date < localDateString());
-    const effectiveRound =
-        round ?? finishedRaces[finishedRaces.length - 1]?.round ?? null;
+    // Ignore a selected round from another year if it is not in this year's finished list.
+    const roundInYear = round != null && finishedRaces.some((race) => race.round === round);
+    const effectiveRound = roundInYear
+        ? round
+        : (finishedRaces[finishedRaces.length - 1]?.round ?? null);
 
     const {
         data,

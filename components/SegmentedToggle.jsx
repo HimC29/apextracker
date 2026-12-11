@@ -22,6 +22,8 @@ export default function SegmentedToggle({ options, value, onChange, style, compa
                     <Pressable
                         key={option.value}
                         onPress={() => onChange(option.value)}
+                        // Compact segments are shorter, so expand the vertical touch target only.
+                        hitSlop={compact ? { top: 10, bottom: 10 } : undefined}
                         style={[
                             styles.button,
                             compact && styles.buttonCompact,

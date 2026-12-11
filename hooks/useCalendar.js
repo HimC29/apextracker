@@ -1,36 +1,44 @@
 // Season race calendar hook that caches results per year so switching screens or years avoids refetching.
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { getSeasonCalendar } from "../services/f1Api";
 
 // Module-level so the cache survives hook unmounts when navigating between screens.
 const calendarCache = {};
 
 export function useCalendar(year) {
-    const [races, setRaces] = useState(calendarCache[year] || []);
-    const [loading, setLoading] = useState(!calendarCache[year]);
-    const [error, setError] = useState(null);
+    // Keep races and the year they belong to together so a stale list is never exposed.
+    const [state, setState] = useState(() => ({
+        year,
+        races: calendarCache[year] || [],
+        loading: !calendarCache[year],
+        error: null,
+    }));
+    const requestId = useRef(0);
 
     const fetchCalendar = useCallback(
         async (forceRefresh = false) => {
+            // Invalidate any in-flight request so an older year cannot resolve over this one.
+            const id = ++requestId.current;
+
             // Serve from cache unless the caller explicitly asks for a refresh.
             if (!forceRefresh && calendarCache[year]) {
-                setRaces(calendarCache[year]);
-                setLoading(false);
-                setError(null);
+                setState({ year, races: calendarCache[year], loading: false, error: null });
                 return;
             }
 
-            setLoading(true);
-            setError(null);
+            // Clear the old list so another year's races are never shown while this one loads.
+            setState({ year, races: [], loading: true, error: null });
 
             try {
                 const result = await getSeasonCalendar(year);
                 calendarCache[year] = result;
-                setRaces(result);
+                if (id === requestId.current) {
+                    setState({ year, races: result, loading: false, error: null });
+                }
             } catch (err) {
-                setError(err);
-            } finally {
-                setLoading(false);
+                if (id === requestId.current) {
+                    setState({ year, races: [], loading: false, error: err });
+                }
             }
         },
         [year]
@@ -43,5 +51,12 @@ export function useCalendar(year) {
     // Manual refresh path that bypasses the cache.
     const refetch = useCallback(() => fetchCalendar(true), [fetchCalendar]);
 
-    return { races, loading, error, refetch };
+    // State may still describe the previous year for one render, so expose only the requested year.
+    const isCurrentYear = state.year === year;
+    return {
+        races: isCurrentYear ? state.races : calendarCache[year] || [],
+        loading: isCurrentYear ? state.loading : !calendarCache[year],
+        error: isCurrentYear ? state.error : null,
+        refetch,
+    };
 }

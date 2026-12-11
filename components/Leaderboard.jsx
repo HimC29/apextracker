@@ -12,7 +12,8 @@ const Leaderboard = ({ label, items = [], compact = false }) => {
         <Card label={label}>
             {items.map((item, index) => (
                 <View
-                    key={item.pos}
+                    // Shared-drive seasons can repeat a position, so combine pos, driver, and index.
+                    key={`${item.pos}-${item.driver}-${index}`}
                     style={[
                         styles.row,
                         // Compact mode trims row spacing so more positions fit on screen.
