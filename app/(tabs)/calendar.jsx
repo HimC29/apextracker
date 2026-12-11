@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { StyleSheet, ScrollView, View, Pressable } from 'react-native';
 import { Spacing, Colors } from '../../constants/Theme';
 import { useTheme } from '../../hooks/useTheme';
@@ -9,6 +9,12 @@ import RefreshScrollView from '../../components/RefreshScrollView';
 
 const CURRENT_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: CURRENT_YEAR - 1949 }, (_, i) => String(CURRENT_YEAR - i));
+
+const formatDate = (dateStr) =>
+    new Date(`${dateStr}T00:00:00`).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+    });
 
 const Calendar = () => {
     const theme = useTheme();
@@ -24,6 +30,47 @@ const Calendar = () => {
     }, [refetch]);
 
     const today = new Date().toISOString().split('T')[0];
+    // const today = "2026-06-01" // TESTING DATE
+    // because the season is over at the time I am writing this
+
+    const nextRound =
+        selectedYear === String(CURRENT_YEAR)
+            ? races.find((r) => r.date >= today)?.round
+            : null;
+
+    const scrollRef = useRef(null);
+    const cardPos = useRef({});          // { [round]: { y, h } }
+    const viewportH = useRef(0);
+    const contentH = useRef(0);
+    const scrolledForYear = useRef(null);
+
+    const scrollToNext = () => {
+        if (nextRound == null || scrolledForYear.current === selectedYear) return;
+
+        const pos = cardPos.current[nextRound];
+        if (!pos || !viewportH.current || !contentH.current) return;
+
+        const centered = pos.y + pos.h / 2 - viewportH.current / 2;
+        const maxScroll = Math.max(0, contentH.current - viewportH.current);
+        const target = Math.min(Math.max(0, centered), maxScroll);
+
+        scrollRef.current?.scrollTo({ y: target, animated: false });
+        scrolledForYear.current = selectedYear;
+    };
+
+    useEffect(() => {
+        if (loading || nextRound == null) return;
+        const timer = setTimeout(scrollToNext, 15);
+        return () => clearTimeout(timer);
+    }, [loading, nextRound, selectedYear]);
+
+    const handleYearChange = (year) => {
+        cardPos.current = {};
+        contentH.current = 0;
+        scrolledForYear.current = null;
+        scrollRef.current?.scrollTo({ y: 0, animated: false });
+        setSelectedYear(year);
+    };
 
     return (
         <View style={[styles.screen, { backgroundColor: theme.background }]}>
@@ -38,7 +85,7 @@ const Calendar = () => {
                         return (
                             <Pressable
                                 key={year}
-                                onPress={() => setSelectedYear(year)}
+                                onPress={() => handleYearChange(year)}
                                 style={[
                                     styles.yearPill,
                                     {
@@ -62,7 +109,13 @@ const Calendar = () => {
                 </ScrollView>
             </View>
 
-            <RefreshScrollView refreshing={refreshing} onRefresh={handleRefresh}>
+            <RefreshScrollView
+                scrollRef={scrollRef}
+                refreshing={refreshing}
+                onRefresh={handleRefresh}
+                onLayout={(e) => { viewportH.current = e.nativeEvent.layout.height; }}
+                onContentSizeChange={(_, h) => { contentH.current = h; }}
+            >
                 {loading && <AppText>Loading {selectedYear} calendar...</AppText>}
                 {error && <AppText>Couldn't load the {selectedYear} calendar</AppText>}
 
@@ -74,45 +127,43 @@ const Calendar = () => {
                     !error &&
                     races.map((race) => {
                         const isPast = race.date < today;
+                        const shouldDim = isPast && nextRound != null;
                         return (
-                            <Card key={race.round} style={styles.card}>
-                                <View style={styles.cardHeader}>
-                                    <AppText style={styles.roundLabel}>
-                                        ROUND {race.round}
-                                    </AppText>
-                                    <View
-                                        style={[
-                                            styles.badge,
-                                            {
-                                                backgroundColor: isPast
-                                                    ? theme.background
-                                                    : Colors.primary,
-                                            },
-                                        ]}
-                                    >
-                                        <AppText
-                                            style={[
-                                                styles.badgeText,
-                                                {
-                                                    color: isPast
-                                                        ? theme.iconColor
-                                                        : '#FFFFFF',
-                                                },
-                                            ]}
-                                        >
-                                            {isPast ? 'Completed' : 'Upcoming'}
+                            <View
+                                key={race.round}
+                                onLayout={(e) => {
+                                    const { y, height } = e.nativeEvent.layout;
+                                    cardPos.current[race.round] = { y, h: height };
+                                }}
+                            >
+                                <Card
+                                    style={[
+                                        styles.card,
+                                        race.round === nextRound && { borderColor: Colors.primary, borderWidth: 2 },
+                                        shouldDim && { opacity: 0.6 },
+                                    ]}
+                                >
+                                    <View style={styles.cardHeader}>
+                                        <AppText style={styles.roundLabel}>
+                                            ROUND {race.round}
                                         </AppText>
+                                        {race.round === nextRound && (
+                                            <View style={[styles.badge, { backgroundColor: Colors.primary }]}>
+                                                <AppText style={[styles.badgeText, { color: '#FFFFFF' }]}>
+                                                    Up Next
+                                                </AppText>
+                                            </View>
+                                        )}
                                     </View>
-                                </View>
-
-                                <AppText title style={styles.raceName}>
-                                    {race.raceName}
-                                </AppText>
-                                <AppText style={[styles.circuit, { color: theme.iconColor }]}>
-                                    {race.circuit} · {race.locality}, {race.country}
-                                </AppText>
-                                <AppText style={styles.date}>{race.date}</AppText>
-                            </Card>
+                                    <AppText title style={styles.raceName}>
+                                        {race.raceName}
+                                    </AppText>
+                                    <AppText style={[styles.circuit, { color: theme.iconColor }]}>
+                                        {race.circuit} · {race.locality}, {race.country}
+                                    </AppText>
+                                    <AppText style={styles.date}>{formatDate(race.date)}</AppText>
+                                </Card>
+                            </View>
                         );
                     })}
             </RefreshScrollView>
@@ -151,7 +202,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 8,
+        marginBottom: 6,
     },
     roundLabel: {
         color: Colors.primary,
