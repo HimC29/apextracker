@@ -13,6 +13,8 @@ export default function RefreshScrollView({
     scrollRef,
     onLayout,
     onContentSizeChange,
+    onScroll,
+    scrollEventThrottle,
 }) {
     const theme = useTheme();
     const { refreshAll } = useF1Data();
@@ -41,6 +43,8 @@ export default function RefreshScrollView({
             style={{ flex: 1 }}
             onLayout={onLayout}
             onContentSizeChange={onContentSizeChange}
+            onScroll={onScroll}
+            scrollEventThrottle={scrollEventThrottle}
             contentContainerStyle={[styles.container, contentContainerStyle]}
             refreshControl={
                 <RefreshControl

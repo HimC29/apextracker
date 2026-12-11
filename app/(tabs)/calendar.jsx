@@ -7,6 +7,7 @@ import { useTheme } from '../../hooks/useTheme';
 import { useCalendar } from '../../hooks/useCalendar';
 import AppText from '../../components/AppText';
 import Card from '../../components/Card';
+import SessionTimes from '../../components/SessionTimes';
 import RefreshScrollView from '../../components/RefreshScrollView';
 import { formatLocalDate, formatLocalTime, localDateString } from '../../utils/time';
 
@@ -46,6 +47,8 @@ const Calendar = () => {
     const viewportH = useRef(0);
     const contentH = useRef(0);
     const scrolledForYear = useRef(null);
+    const scrollY = useRef(0);
+    const expandedRound = useRef(null);
 
     const scrollToNext = () => {
         if (nextRound == null || scrolledForYear.current === selectedYear) return;
@@ -121,6 +124,8 @@ const Calendar = () => {
                 onRefresh={handleRefresh}
                 onLayout={(e) => { viewportH.current = e.nativeEvent.layout.height; }}
                 onContentSizeChange={(_, h) => { contentH.current = h; }}
+                onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }}
+                scrollEventThrottle={16}
             >
                 {loading && <AppText>Loading {selectedYear} calendar...</AppText>}
                 {error && <AppText>Couldn't load the {selectedYear} calendar</AppText>}
@@ -142,6 +147,15 @@ const Calendar = () => {
                                 onLayout={(e) => {
                                     const { y, height } = e.nativeEvent.layout;
                                     cardPos.current[race.round] = { y, h: height };
+                                    if (expandedRound.current === race.round) {
+                                        expandedRound.current = null;
+                                        const bottom = y + height;
+                                        const viewBottom = scrollY.current + viewportH.current;
+                                        if (bottom > viewBottom) {
+                                            const target = Math.min(bottom - viewportH.current, y - Spacing.sm);
+                                            scrollRef.current?.scrollTo({ y: Math.max(0, target), animated: true });
+                                        }
+                                    }
                                 }}
                             >
                                 <Card
@@ -155,25 +169,46 @@ const Calendar = () => {
                                         <AppText style={styles.roundLabel}>
                                             ROUND {race.round}
                                         </AppText>
-                                        {race.round === nextRound && (
-                                            <View style={[styles.badge, { backgroundColor: Colors.primary }]}>
-                                                <AppText style={[styles.badgeText, { color: '#FFFFFF' }]}>
-                                                    Up Next
-                                                </AppText>
-                                            </View>
-                                        )}
+                                        <View style={styles.badges}>
+                                            {race.sessions?.some((session) => session.name === "Sprint") && (
+                                                <View style={[styles.badge, styles.sprintBadge]}>
+                                                    <AppText style={[styles.badgeText, { color: Colors.primary }]}>
+                                                        SPRINT
+                                                    </AppText>
+                                                </View>
+                                            )}
+                                            {race.round === nextRound && (
+                                                <View style={[styles.badge, { backgroundColor: Colors.primary }]}>
+                                                    <AppText style={[styles.badgeText, { color: '#FFFFFF' }]}>
+                                                        Up Next
+                                                    </AppText>
+                                                </View>
+                                            )}
+                                        </View>
                                     </View>
                                     <AppText title style={styles.raceName}>
                                         {race.raceName}
                                     </AppText>
+                                    <AppText
+                                        style={[styles.circuit, { color: theme.iconColor }]}
+                                        numberOfLines={1}
+                                    >
+                                        {race.circuit}
+                                    </AppText>
                                     <AppText style={[styles.circuit, { color: theme.iconColor }]}>
-                                        {race.circuit} · {race.locality}, {race.country}
+                                        {race.locality}, {race.country}
                                     </AppText>
                                     <AppText style={styles.date}>
                                         {start
                                             ? `${formatLocalDate(start)} · ${formatLocalTime(start)}`
                                             : formatDate(race.date)}
                                     </AppText>
+                                    <SessionTimes
+                                        sessions={race.sessions}
+                                        raceStartsAt={race.startsAt}
+                                        dimPast={race.round === nextRound}
+                                        onToggle={(isOpen) => { expandedRound.current = isOpen ? race.round : null; }}
+                                    />
                                 </Card>
                             </View>
                         );
@@ -225,10 +260,21 @@ const styles = StyleSheet.create({
     raceName: {
         fontSize: 16,
     },
+    badges: {
+        flexDirection: 'row',
+        gap: Spacing.sm,
+        alignItems: 'center',
+    },
     badge: {
         paddingHorizontal: Spacing.sm,
         paddingVertical: 3,
         borderRadius: 6,
+    },
+    sprintBadge: {
+        backgroundColor: 'transparent',
+        borderWidth: 1,
+        borderColor: Colors.primary,
+        paddingVertical: 2,
     },
     badgeText: {
         fontSize: 11,
