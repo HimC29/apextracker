@@ -2,7 +2,7 @@
 
 A cross-platform Formula 1 companion app built with React Native and Expo for tracking race results, championship standings, schedules, and historical Grand Prix data.
 
-This is an early-stage hobby project — the Home dashboard, Latest race results, Championship standings, Season calendar, and History screens are working. See the status below for what's available now.
+This is a hobby project — all five screens (Home, Latest, Standings, Calendar, and History) are working, and a standalone Android preview build has been built with EAS and smoke-tested on a real device, splash screen included. The iOS standalone build has not been device-tested yet, and no version has been tagged. See the status below for what's available now.
 
 ---
 
@@ -19,6 +19,7 @@ Working right now:
 - Pull-to-refresh (`RefreshScrollView`) across the Home, Latest, Standings, Calendar, and History screens to fetch updated data on demand
 - Light and dark color palettes via `useTheme` and centralized color/spacing tokens; the native appearance follows the system setting (`userInterfaceStyle: "automatic"` in `app.json`, powered by `expo-system-ui`)
 - Native splash screen (`expo-splash-screen`) showing the logo on light/dark backgrounds that match the system appearance
+- Standalone Android `preview` APK built with EAS Build (`@himc29/ApexTracker`) and verified on a real Android device; iOS standalone build and store submission are still pending
 - Live F1 data fetched from the [Jolpica F1 API](https://jolpi.ca)
 
 ---
@@ -40,18 +41,19 @@ Once the Expo dev server starts, you can launch the app on your target platform:
 - **Android emulator:** Press `a` in the terminal (or run `npm run android`)
 - **iOS simulator:** Press `i` in the terminal (or run `npm run ios`)
 
+Checks: `npm run lint` and `npx expo-doctor` (currently passing 20/20).
+
 ### Building with EAS
 
-Standalone builds use the `preview` and `production` profiles in `eas.json`. You need an Expo account and the EAS CLI:
+Standalone builds use the `preview` and `production` profiles in `eas.json`. The project is already linked to the Expo account `@himc29/ApexTracker` (`extra.eas.projectId` in `app.json`, created with `eas init`), so a fresh clone only needs to log in:
 
 ```bash
 npx eas-cli@latest login
-npx eas-cli@latest init
-npx eas-cli@latest build --profile preview
+npx eas-cli@latest build --platform android --profile preview
 npx eas-cli@latest build --profile production
 ```
 
-`preview` produces an installable Android APK and an internal-distribution iOS build. `production` produces store-ready builds and auto-increments the build number through EAS.
+`preview` produces an installable Android APK and an internal-distribution iOS build; the first Android preview APK has been built and tested on a real device. `production` produces store-ready builds and auto-increments the build number through EAS. The first preview build took ~46 minutes including free-plan queue time, so a long wait on a first build is normal.
 
 ### Dependencies
 
