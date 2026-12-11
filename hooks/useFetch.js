@@ -26,6 +26,8 @@ export function useFetch(fetchFn, initialData = null) {
     }, [fetchFn]);
 
     useEffect(() => {
+        // Fetch-on-mount synchronizes with an external API; the synchronous setLoading in execute() is intentional.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         execute();
     }, [execute]);
 

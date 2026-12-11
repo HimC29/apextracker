@@ -58,7 +58,7 @@ const Standings = () => {
 
             <RefreshScrollView scrollRef={scrollRef}>
                 {loading && <AppText>Loading standings...</AppText>}
-                {error && <AppText>Couldn't load standings</AppText>}
+                {error && <AppText>Couldn’t load standings</AppText>}
 
                 {!loading && !error && items.length > 0 && (
                     <Leaderboard

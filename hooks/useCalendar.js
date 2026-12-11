@@ -45,6 +45,8 @@ export function useCalendar(year) {
     );
 
     useEffect(() => {
+        // Fetch-on-mount synchronizes with an external API; the synchronous setState in fetchCalendar() is intentional.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchCalendar(false);
     }, [fetchCalendar]);
 

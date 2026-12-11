@@ -42,7 +42,7 @@ const Index = () => {
             <RefreshScrollView>
                 <Card label="Next Race" onPress={() => router.push('/calendar')} style={styles.card}>
                     {nextLoading && <AppText>Loading...</AppText>}
-                    {nextError && <AppText>Couldn't load the next race</AppText>}
+                    {nextError && <AppText>Couldn’t load the next race</AppText>}
                     {!nextLoading && !nextError && !nextRace && (
                         <AppText>Off season - Next calendar coming soon!</AppText>
                     )}
@@ -64,7 +64,7 @@ const Index = () => {
                         }))}
                         loading={lastLoading}
                         error={lastError}
-                        errorMessage="Couldn't load the last race"
+                        errorMessage="Couldn’t load the last race"
                         theme={theme}
                         style={[styles.card, isTablet && styles.rowCard]}
                         onPress={() => router.push('/latest')}
@@ -75,7 +75,7 @@ const Index = () => {
                         items={standings.map((d) => ({ ...d, rightText: `${d.pts} pts` }))}
                         loading={standingsLoading}
                         error={standingsError}
-                        errorMessage="Couldn't load standings"
+                        errorMessage="Couldn’t load standings"
                         theme={theme}
                         style={[styles.card, isTablet && styles.rowCard]}
                         onPress={() => router.push('/standings')}

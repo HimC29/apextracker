@@ -14,7 +14,7 @@ const Latest = () => {
     return (
         <RefreshScrollView>
             {loading && <AppText>Loading latest results...</AppText>}
-            {error && <AppText>Couldn't load the latest results</AppText>}
+            {error && <AppText>Couldn’t load the latest results</AppText>}
 
             {lastRace && (
                 <>

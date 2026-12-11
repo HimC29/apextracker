@@ -14,10 +14,11 @@ Working right now:
 - Latest race results screen showing the full classification with constructor, finishing time/lapped status, and points earned
 - Standings screen with a sticky segmented toggle to switch between full Driver and Constructor standings
 - Calendar screen defaulting to the current season schedule with a horizontal year selector (1950–present), per-season in-memory caching, automatic scrolling to and highlighting of the next race in the current season, dimmed past races, and expandable per-race session times in local time for seasons from 2007 onward
-- History screen defaulting to the latest finished race, with season and finished-race pickers, a Race/Qualifying toggle, full race classifications, and qualifying times (best of Q1–Q3) with a graceful fallback when qualifying data is unavailable
+- History screen defaulting to the latest finished race (falling back to the previous season before the first race of the year), with season and finished-race pickers, a Race/Qualifying toggle, full race classifications, and qualifying times (best of Q1–Q3) with a graceful fallback when qualifying data is unavailable
 - Shared F1 data state via `F1Context` and `useFetch` for next race, last race, and standings, plus `useCalendar` caching for season schedules and `useSessionResults` for historical race/qualifying results
 - Pull-to-refresh (`RefreshScrollView`) across the Home, Latest, Standings, Calendar, and History screens to fetch updated data on demand
 - Light and dark color palettes via `useTheme` and centralized color/spacing tokens; the native appearance follows the system setting (`userInterfaceStyle: "automatic"` in `app.json`, powered by `expo-system-ui`)
+- Native splash screen (`expo-splash-screen`) showing the logo on light/dark backgrounds that match the system appearance
 - Live F1 data fetched from the [Jolpica F1 API](https://jolpi.ca)
 
 ---
@@ -62,6 +63,7 @@ Installed via `npm install` from `package.json`:
 - [expo-font](https://docs.expo.dev/versions/latest/sdk/font/) (`~58.0.12`) — font loading required by `@expo/vector-icons`
 - [expo-status-bar](https://docs.expo.dev/versions/latest/sdk/status-bar/) (`~58.0.6`) — status bar styling
 - [expo-system-ui](https://docs.expo.dev/versions/latest/sdk/system-ui/) (`~58.0.7`) — applies automatic light/dark appearance and root view background on Android/iOS
+- [expo-splash-screen](https://docs.expo.dev/versions/latest/sdk/splash-screen/) (`~58.0.15`) — native splash screen icon and background colors
 - [expo-constants](https://docs.expo.dev/versions/latest/sdk/constants/) (`~58.0.16`), [expo-linking](https://docs.expo.dev/versions/latest/sdk/linking/) (`~58.0.17`), and [expo-linear-gradient](https://docs.expo.dev/versions/latest/sdk/linear-gradient/) (`~58.0.4`) — supporting Expo modules
 - [react-native-safe-area-context](https://docs.expo.dev/versions/latest/sdk/safe-area-context/) (`~5.11.1`) — safe area handling for custom headers
 - [react-native-screens](https://docs.swmansion.com/react-native-screens/) (`~4.31.0`) — native screen primitives used by Expo Router

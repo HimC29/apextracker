@@ -50,7 +50,7 @@ const Calendar = () => {
     const scrollY = useRef(0);
     const expandedRound = useRef(null);
 
-    const scrollToNext = () => {
+    const scrollToNext = useCallback(() => {
         if (nextRound == null || scrolledForYear.current === selectedYear) return;
 
         const pos = cardPos.current[nextRound];
@@ -63,14 +63,14 @@ const Calendar = () => {
 
         scrollRef.current?.scrollTo({ y: target, animated: false });
         scrolledForYear.current = selectedYear;
-    };
+    }, [nextRound, selectedYear]);
 
     useEffect(() => {
         if (loading || nextRound == null) return;
         // Wait a tick so card layouts have been measured before scrolling.
         const timer = setTimeout(scrollToNext, 15);
         return () => clearTimeout(timer);
-    }, [loading, nextRound, selectedYear]);
+    }, [loading, nextRound, selectedYear, scrollToNext]);
 
     const handleYearChange = (year) => {
         // Layout positions belong to the old year's list, so clear them before switching.
@@ -128,7 +128,7 @@ const Calendar = () => {
                 scrollEventThrottle={16}
             >
                 {loading && <AppText>Loading {selectedYear} calendar...</AppText>}
-                {error && <AppText>Couldn't load the {selectedYear} calendar</AppText>}
+                {error && <AppText>Couldn’t load the {selectedYear} calendar</AppText>}
 
                 {!loading && !error && races.length === 0 && (
                     <AppText>No races found for {selectedYear}.</AppText>

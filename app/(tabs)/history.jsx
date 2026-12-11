@@ -26,6 +26,9 @@ const SESSION_OPTIONS = [
 const History = () => {
     const theme = useTheme();
     const [year, setYear] = useState(String(CURRENT_YEAR));
+    // Set only when the user explicitly picks a year, so the automatic
+    // early-season fallback below never fights their choice.
+    const [yearManuallySelected, setYearManuallySelected] = useState(false);
     const [round, setRound] = useState(null);
     const [session, setSession] = useState('race');
     const [refreshing, setRefreshing] = useState(false);
@@ -37,6 +40,21 @@ const History = () => {
     const finishedRaces = calendarLoading
         ? []
         : races.filter((race) => race.date < localDateString());
+    // Before the first race of the season there is nothing to show for the
+    // current year, so default to the previous (completed) season. Adjusting
+    // state during render (rather than in an effect) lets React re-render
+    // with the previous year before committing. Once the user picks a year
+    // explicitly, respect that choice instead.
+    if (
+        !yearManuallySelected &&
+        !calendarLoading &&
+        !calendarError &&
+        year === String(CURRENT_YEAR) &&
+        finishedRaces.length === 0
+    ) {
+        setYear(String(CURRENT_YEAR - 1));
+    }
+
     // Ignore a selected round from another year if it is not in this year's finished list.
     const roundInYear = round != null && finishedRaces.some((race) => race.round === round);
     const effectiveRound = roundInYear
@@ -58,6 +76,7 @@ const History = () => {
     };
 
     const handleYearChange = (newYear) => {
+        setYearManuallySelected(true);
         setYear(newYear);
         setRound(null);
         scrollToTop();
@@ -142,7 +161,7 @@ const History = () => {
                 onRefresh={handleRefresh}
             >
                 {loading && <AppText>Loading...</AppText>}
-                {error && <AppText>Couldn't load these results</AppText>}
+                {error && <AppText>Couldn’t load these results</AppText>}
 
                 {!loading && !error && finishedRaces.length === 0 && (
                     <AppText>No finished races for {year}</AppText>
