@@ -24,7 +24,7 @@ Working right now:
 
 ## Running
 
-This is an Expo Router project targeting iOS, Android, and Web. It is configured for portrait orientation with the `apextrackers` URL scheme, tablet support on iOS, and a dark native appearance in `app.json`.
+This is an Expo Router project targeting iOS and Android. It is configured for portrait orientation with the `apextrackers` URL scheme, tablet support on iOS, and a dark native appearance in `app.json`.
 
 ```bash
 git clone https://github.com/HimC29/apextracker
@@ -38,7 +38,6 @@ Once the Expo dev server starts, you can launch the app on your target platform:
 - **Mobile device:** Scan the QR code with the **Expo Go** app (iOS / Android)
 - **Android emulator:** Press `a` in the terminal (or run `npm run android`)
 - **iOS simulator:** Press `i` in the terminal (or run `npm run ios`)
-- **Web browser:** Press `w` in the terminal (or run `npm run web`)
 
 ### Dependencies
 
