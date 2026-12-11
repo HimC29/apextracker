@@ -43,13 +43,14 @@ Once the Expo dev server starts, you can launch the app on your target platform:
 
 Installed via `npm install` from `package.json`:
 
-- [Expo](https://expo.dev) (`~58.1.1`) & [Expo Router](https://docs.expo.dev/router/introduction/) (`~58.0.34`) — file-based tab navigation and native runtime
-- [React Native](https://reactnative.dev) (`0.88.1`) & [React](https://react.dev) (`19.3.0`) — app UI runtime
+- [Expo](https://expo.dev) (`~58.1.2`) & [Expo Router](https://docs.expo.dev/router/introduction/) (`~58.0.35`) — file-based tab navigation and native runtime
+- [React Native](https://reactnative.dev) (`0.88.2`) & [React](https://react.dev) (`19.3.0`) — app UI runtime
 - [@expo/vector-icons](https://icons.expo.fyi) (`^15.1.1`) — Ionicons used in the bottom tab bar and calendar session-time toggle
-- [expo-status-bar](https://docs.expo.dev/versions/latest/sdk/status-bar/) (`~58.0.5`) — status bar styling
+- [expo-font](https://docs.expo.dev/versions/latest/sdk/font/) (`~58.0.12`) — font loading required by `@expo/vector-icons`
+- [expo-status-bar](https://docs.expo.dev/versions/latest/sdk/status-bar/) (`~58.0.6`) — status bar styling
 - [expo-constants](https://docs.expo.dev/versions/latest/sdk/constants/) (`~58.0.16`), [expo-linking](https://docs.expo.dev/versions/latest/sdk/linking/) (`~58.0.17`), and [expo-linear-gradient](https://docs.expo.dev/versions/latest/sdk/linear-gradient/) (`~58.0.4`) — supporting Expo modules
 - [react-native-safe-area-context](https://docs.expo.dev/versions/latest/sdk/safe-area-context/) (`~5.11.1`) — safe area handling for custom headers
-- [react-native-screens](https://docs.swmansion.com/react-native-screens/) (`~4.30.1`) — native screen primitives used by Expo Router
+- [react-native-screens](https://docs.swmansion.com/react-native-screens/) (`~4.31.0`) — native screen primitives used by Expo Router
 
 ---
 
