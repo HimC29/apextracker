@@ -36,6 +36,17 @@
           }
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "49ff6c6b-5b3e-4887-b89c-055013a0b03b"
+      }
+    },
+    "owner": "himc29"
   }
 }
