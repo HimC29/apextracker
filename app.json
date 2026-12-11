@@ -9,9 +9,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
+      "bundleIdentifier": "com.himc29.apextracker",
       "supportsTablet": true
     },
     "android": {
+      "package": "com.himc29.apextracker",
       "adaptiveIcon": {
         "backgroundColor": "#1C1C22",
         "foregroundImage": "./assets/android-icon-foreground.png",

@@ -39,6 +39,19 @@ Once the Expo dev server starts, you can launch the app on your target platform:
 - **Android emulator:** Press `a` in the terminal (or run `npm run android`)
 - **iOS simulator:** Press `i` in the terminal (or run `npm run ios`)
 
+### Building with EAS
+
+Standalone builds use the `preview` and `production` profiles in `eas.json`. You need an Expo account and the EAS CLI:
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init
+npx eas-cli@latest build --profile preview
+npx eas-cli@latest build --profile production
+```
+
+`preview` produces an installable Android APK and an internal-distribution iOS build. `production` produces store-ready builds and auto-increments the build number through EAS.
+
 ### Dependencies
 
 Installed via `npm install` from `package.json`:
