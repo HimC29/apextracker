@@ -2,7 +2,7 @@
 
 A cross-platform Formula 1 companion app built with React Native and Expo for tracking race results, championship standings, schedules, and historical Grand Prix data.
 
-This is an early-stage hobby project — the Home dashboard, Latest race results, Championship standings, and Season calendar screens are working, while the History tab is still a placeholder. See the roadmap below for what's done and what's planned.
+This is an early-stage hobby project — the Home dashboard, Latest race results, Championship standings, Season calendar, and History screens are working. See the status below for what's available now.
 
 ---
 
@@ -13,14 +13,12 @@ Working right now:
 - Responsive tablet layout on the Home screen that places the Last Race and Championship cards side by side on screens `>= 768px`
 - Latest race results screen showing the full classification with constructor, finishing time/lapped status, and points earned
 - Standings screen with a sticky segmented toggle to switch between full Driver and Constructor standings
-- Calendar screen defaulting to the current season schedule with a horizontal year selector (1950–present), per-season in-memory caching, automatic scrolling to and highlighting of the next race, and dimmed past races
-- Shared F1 data state via `F1Context` and `useFetch` for next race, last race, and standings, plus `useCalendar` caching for season schedules
-- Pull-to-refresh (`RefreshScrollView`) across the Home, Latest, Standings, and Calendar screens to fetch updated data on demand
+- Calendar screen defaulting to the current season schedule with a horizontal year selector (1950–present), per-season in-memory caching, automatic scrolling to and highlighting of the next race in the current season, dimmed past races, and expandable per-race session times in local time for seasons from 2007 onward
+- History screen defaulting to the latest finished race, with season and finished-race pickers, a Race/Qualifying toggle, full race classifications, and qualifying times (best of Q1–Q3) with a graceful fallback when qualifying data is unavailable
+- Shared F1 data state via `F1Context` and `useFetch` for next race, last race, and standings, plus `useCalendar` caching for season schedules and `useSessionResults` for historical race/qualifying results
+- Pull-to-refresh (`RefreshScrollView`) across the Home, Latest, Standings, Calendar, and History screens to fetch updated data on demand
 - Light and dark color palettes via `useTheme` and centralized color/spacing tokens; the native appearance is currently set to dark in `app.json`
 - Live F1 data fetched from the [Jolpica F1 API](https://jolpi.ca)
-
-Not built yet:
-- History screen with a season and Grand Prix picker to view both Qualifying and Race results
 
 ---
 
@@ -48,7 +46,7 @@ Installed via `npm install` from `package.json`:
 
 - [Expo](https://expo.dev) (`~58.1.1`) & [Expo Router](https://docs.expo.dev/router/introduction/) (`~58.0.34`) — file-based tab navigation and native runtime
 - [React Native](https://reactnative.dev) (`0.88.1`) & [React](https://react.dev) (`19.3.0`) — app UI runtime
-- [@expo/vector-icons](https://icons.expo.fyi) (`^15.1.1`) — Ionicons used across the bottom tab bar
+- [@expo/vector-icons](https://icons.expo.fyi) (`^15.1.1`) — Ionicons used in the bottom tab bar and calendar session-time toggle
 - [expo-status-bar](https://docs.expo.dev/versions/latest/sdk/status-bar/) (`~58.0.5`) — status bar styling
 - [expo-constants](https://docs.expo.dev/versions/latest/sdk/constants/) (`~58.0.16`), [expo-linking](https://docs.expo.dev/versions/latest/sdk/linking/) (`~58.0.17`), and [expo-linear-gradient](https://docs.expo.dev/versions/latest/sdk/linear-gradient/) (`~58.0.4`) — supporting Expo modules
 - [react-native-safe-area-context](https://docs.expo.dev/versions/latest/sdk/safe-area-context/) (`~5.11.1`) — safe area handling for custom headers
