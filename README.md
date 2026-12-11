@@ -2,21 +2,21 @@
 
 A cross-platform Formula 1 companion app built with React Native and Expo for tracking race results, championship standings, schedules, and historical Grand Prix data.
 
-This is an early-stage hobby project — the Home dashboard, Latest race results, Championship standings, and Season calendar screens are working, while the History tab is still being built out. See the roadmap below for what's done and what's planned.
+This is an early-stage hobby project — the Home dashboard, Latest race results, Championship standings, and Season calendar screens are working, while the History tab is still a placeholder. See the roadmap below for what's done and what's planned.
 
 ---
 
 ## Status
 
 Working right now:
-- Home dashboard with pressable preview cards for the upcoming race (plus off-season fallback), podium preview of the last race, and top-3 driver standings that navigate directly to Calendar, Latest, and Standings
+- Home dashboard with pressable preview cards for the upcoming race (plus off-season fallback), a podium preview of the last race, and top-3 driver standings that navigate directly to Calendar, Latest, and Standings
 - Responsive tablet layout on the Home screen that places the Last Race and Championship cards side by side on screens `>= 768px`
-- Latest race results screen showing full classification with constructor, finishing time/lapped status, and points earned
+- Latest race results screen showing the full classification with constructor, finishing time/lapped status, and points earned
 - Standings screen with a sticky segmented toggle to switch between full Driver and Constructor standings
-- Calendar screen defaulting to the current season schedule with a sticky horizontal year selector, in-memory season caching, and Completed/Upcoming badges
-- Shared client-side caching via `F1Context` and `useFetch` so tab switches happen instantaneously without duplicate API calls
-- Pull-to-refresh (`RefreshScrollView`) across all active screens to fetch updated results on demand
-- Automatic light and dark theme support via `useTheme` and centralized color/spacing tokens
+- Calendar screen defaulting to the current season schedule with a horizontal year selector (1950–present), per-season in-memory caching, automatic scrolling to and highlighting of the next race, and dimmed past races
+- Shared F1 data state via `F1Context` and `useFetch` for next race, last race, and standings, plus `useCalendar` caching for season schedules
+- Pull-to-refresh (`RefreshScrollView`) across the Home, Latest, Standings, and Calendar screens to fetch updated data on demand
+- Light and dark color palettes via `useTheme` and centralized color/spacing tokens; the native appearance is currently set to dark in `app.json`
 - Live F1 data fetched from the [Jolpica F1 API](https://jolpi.ca)
 
 Not built yet:
@@ -26,7 +26,7 @@ Not built yet:
 
 ## Running
 
-This is an Expo Router project targeting iOS, Android, and Web.
+This is an Expo Router project targeting iOS, Android, and Web. It is configured for portrait orientation with the `apextrackers` URL scheme, tablet support on iOS, and a dark native appearance in `app.json`.
 
 ```bash
 git clone https://github.com/HimC29/apextracker
@@ -46,10 +46,13 @@ Once the Expo dev server starts, you can launch the app on your target platform:
 
 Installed via `npm install` from `package.json`:
 
-- [Expo](https://expo.dev) (`~58.1.1`) & [Expo Router](https://expo.dev) (`~58.0.34`) — file-based tab navigation and native runtime
-- [React Native](https://reactnative.dev) (`0.88.1`) & React (`19.3.0`)
-- [@expo/vector-icons](https://expo.fyi) — Ionicons used across the bottom tab bar
-- [react-native-safe-area-context](https://github.com) — safe area handling for custom headers
+- [Expo](https://expo.dev) (`~58.1.1`) & [Expo Router](https://docs.expo.dev/router/introduction/) (`~58.0.34`) — file-based tab navigation and native runtime
+- [React Native](https://reactnative.dev) (`0.88.1`) & [React](https://react.dev) (`19.3.0`) — app UI runtime
+- [@expo/vector-icons](https://icons.expo.fyi) (`^15.1.1`) — Ionicons used across the bottom tab bar
+- [expo-status-bar](https://docs.expo.dev/versions/latest/sdk/status-bar/) (`~58.0.5`) — status bar styling
+- [expo-constants](https://docs.expo.dev/versions/latest/sdk/constants/) (`~58.0.16`), [expo-linking](https://docs.expo.dev/versions/latest/sdk/linking/) (`~58.0.17`), and [expo-linear-gradient](https://docs.expo.dev/versions/latest/sdk/linear-gradient/) (`~58.0.4`) — supporting Expo modules
+- [react-native-safe-area-context](https://docs.expo.dev/versions/latest/sdk/safe-area-context/) (`~5.11.1`) — safe area handling for custom headers
+- [react-native-screens](https://docs.swmansion.com/react-native-screens/) (`~4.30.1`) — native screen primitives used by Expo Router
 
 ---
 
