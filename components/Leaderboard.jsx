@@ -1,3 +1,4 @@
+// Generic leaderboard list rendered inside a Card, with optional subtext and right-aligned values.
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../hooks/useTheme';
 import { Spacing } from '../constants/Theme';
@@ -14,6 +15,7 @@ const Leaderboard = ({ label, items = [] }) => {
                     key={item.pos}
                     style={[
                         styles.row,
+                        // Separators belong between rows only, not after the last one.
                         index !== items.length - 1 && {
                             borderBottomWidth: 1,
                             borderBottomColor: theme.uiBackground,

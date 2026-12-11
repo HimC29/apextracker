@@ -1,3 +1,4 @@
+// Bottom tab navigator that registers the app's five tabs and applies the shared theme.
 import { Tabs } from "expo-router";
 import { StatusBar } from 'expo-status-bar';
 
@@ -20,6 +21,7 @@ export default function TabsLayout() {
                     headerStyle: {
                         backgroundColor: Colors.primary,
                     },
+                    // Header uses the brand red, so force white content for contrast.
                     headerTintColor: "#FFFFFF",
                     headerTitleStyle: {
                         fontWeight: "700",

@@ -1,3 +1,4 @@
+// Thin client for the Jolpica (Ergast-compatible) F1 API that normalizes responses into app-friendly shapes.
 const BASE_URL = "https://api.jolpi.ca/ergast/f1";
 
 async function request(path) {
@@ -6,6 +7,7 @@ async function request(path) {
         throw new Error(`Request failed: ${response.status}`);
     }
     const json = await response.json();
+    // Ergast wraps every payload in an MRData envelope.
     return json.MRData;
 }
 
@@ -59,6 +61,7 @@ export async function getLastRaceResults() {
             pos: r.position,
             driver: `${r.Driver.givenName} ${r.Driver.familyName}`,
             constructor: r.Constructor.name,
+            // Non-finishers have no lap time, so fall back to their status string.
             time: r.status === "Finished" && r.Time ? r.Time.time : r.status,
             points: r.points,
         })),
@@ -75,10 +78,12 @@ const SESSIONS = [
     ["Qualifying", "Qualifying"],
 ];
 
+// Older seasons don't have reliable session times, so only trust them from this year onward.
 const MIN_TIME_YEAR = 2007;
 
 function toUtcIso(date, time) {
     if (!date || !time) return null;
+    // Ergast times are UTC but sometimes omit the Z suffix; normalize it for consistent parsing.
     return `${date}T${time.endsWith("Z") ? time : time + "Z"}`;
 }
 

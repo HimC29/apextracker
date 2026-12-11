@@ -1,3 +1,4 @@
+// Convenience selector for the next race from the shared F1 data context.
 import { useF1Data } from "../context/F1Context";
 
 export function useNextRace() {

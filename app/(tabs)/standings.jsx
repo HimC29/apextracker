@@ -1,3 +1,4 @@
+// Standings tab: switches between driver and constructor championship standings.
 import { useState, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Spacing } from '../../constants/Theme';
@@ -19,6 +20,7 @@ const Standings = () => {
 
     const handleTabChange = (newTab) => {
         setTab(newTab);
+        // Start the newly selected list at the top instead of keeping the old scroll offset.
         scrollRef.current?.scrollTo({ y: 0, animated: false });
     };
 

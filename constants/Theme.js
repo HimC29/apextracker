@@ -1,4 +1,6 @@
+// Central color palettes and spacing scale shared across the app's themed UI.
 export const Colors = {
+    // Brand/accent colors that are the same in both themes.
     primary: "#E10600",
     warning: "#FF9F1C",
     

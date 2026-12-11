@@ -1,3 +1,4 @@
+// Segmented control for switching between mutually exclusive options.
 import { StyleSheet, View, Pressable } from "react-native";
 import { useTheme } from "../hooks/useTheme";
 import { Spacing, Colors } from "../constants/Theme";
@@ -22,6 +23,7 @@ export default function SegmentedToggle({ options, value, onChange, style }) {
                         <AppText
                             style={[
                                 styles.text,
+                                // Active segment has a solid brand fill, so force white for contrast.
                                 { color: isActive ? "#FFFFFF" : theme.text },
                             ]}
                         >

@@ -1,3 +1,4 @@
+// Calendar tab: lets the user pick a season and highlights/auto-scrolls to the next race.
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { StyleSheet, ScrollView, View, Pressable } from 'react-native';
 
@@ -10,9 +11,11 @@ import RefreshScrollView from '../../components/RefreshScrollView';
 import { formatLocalDate, formatLocalTime } from '../../utils/time';
 
 const CURRENT_YEAR = new Date().getFullYear();
+// The first world championship was 1950, so 1949 is the exclusive lower bound.
 const YEARS = Array.from({ length: CURRENT_YEAR - 1949 }, (_, i) => String(CURRENT_YEAR - i));
 
 const formatDate = (dateStr) =>
+    // Append midnight so the date is parsed in local time instead of UTC.
     new Date(`${dateStr}T00:00:00`).toLocaleDateString("en-GB", {
         day: "numeric",
         month: "long",
@@ -32,8 +35,6 @@ const Calendar = () => {
     }, [refetch]);
 
     const today = new Date().toISOString().split('T')[0];
-    // const today = "2026-06-01" // TESTING DATE
-    // because the season is over at the time I am writing this
 
     const nextRound =
         selectedYear === String(CURRENT_YEAR)
@@ -54,6 +55,7 @@ const Calendar = () => {
 
         const centered = pos.y + pos.h / 2 - viewportH.current / 2;
         const maxScroll = Math.max(0, contentH.current - viewportH.current);
+        // Clamp the centered offset so the card never scrolls past either end.
         const target = Math.min(Math.max(0, centered), maxScroll);
 
         scrollRef.current?.scrollTo({ y: target, animated: false });
@@ -62,11 +64,13 @@ const Calendar = () => {
 
     useEffect(() => {
         if (loading || nextRound == null) return;
+        // Wait a tick so card layouts have been measured before scrolling.
         const timer = setTimeout(scrollToNext, 15);
         return () => clearTimeout(timer);
     }, [loading, nextRound, selectedYear]);
 
     const handleYearChange = (year) => {
+        // Layout positions belong to the old year's list, so clear them before switching.
         cardPos.current = {};
         contentH.current = 0;
         scrolledForYear.current = null;
@@ -129,6 +133,7 @@ const Calendar = () => {
                     !error &&
                     races.map((race) => {
                         const isPast = race.date < today;
+                        // Only dim past races when there is an upcoming race to contrast with.
                         const shouldDim = isPast && nextRound != null;
                         const start = race.startsAt ? new Date(race.startsAt) : null;
                         return (

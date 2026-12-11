@@ -1,4 +1,5 @@
-import { StyleSheet, View, Image, Pressable, Linking, ScrollView, useWindowDimensions } from 'react-native';
+// Home tab: shows the next race, previews of the last race and standings, and app credits.
+import { StyleSheet, View, Image, Pressable, Linking, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
@@ -16,6 +17,7 @@ import RefreshScrollView from '../../components/RefreshScrollView';
 const Index = () => {
     const theme = useTheme();
     const { width } = useWindowDimensions();
+    // Switch to a two-column layout on tablet-sized screens.
     const isTablet = width >= 768;
     const router = useRouter();
 
@@ -28,6 +30,7 @@ const Index = () => {
             style={{ flex: 1, backgroundColor: theme.background }}
             edges={["top"]}
         >
+            {/* Header stays dark in both themes for brand consistency. */}
             <View style={[styles.header, { backgroundColor: Colors.dark.uiBackground }]}>
                 <Image source={require("../../assets/logo.png")} style={styles.logo} />
                 <View style={styles.textContainer}>
@@ -45,6 +48,7 @@ const Index = () => {
                     )}
                     {nextRace && (
                         <>
+                            {/* Title variant defaults to 24px; shrink it to fit this compact card. */}
                             <AppText title style={{ fontSize: 14 }}>{nextRace.raceName}</AppText>
                             <AppText>Round {nextRace.round} - {nextRace.date}</AppText>
                         </>
@@ -104,10 +108,6 @@ const Index = () => {
 export default Index;
 
 const styles = StyleSheet.create({
-    container: {
-        padding: Spacing.ml,
-        flexGrow: 1,
-    },
     header: {
         flexDirection: "row",
         alignItems: "center",

@@ -1,9 +1,11 @@
+// Compact standings card that previews the top three entries and links to the full list.
 import { View, StyleSheet } from "react-native";
 import Card from "./Card";
 import AppText from "./AppText";
 import { Spacing, Colors } from "../constants/Theme";
 
 export default function LeaderboardCard({ label, items, loading, error, errorMessage, theme, onPress, style }) {
+    // Keep the home-screen card compact; the full standings live on their own screen.
     const previewItems = items ? items.slice(0, 3) : [];
 
     return (

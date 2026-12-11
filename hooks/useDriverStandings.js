@@ -1,3 +1,4 @@
+// Convenience selector for driver standings from the shared F1 data context.
 import { useF1Data } from "../context/F1Context";
 
 export function useDriverStandings() {

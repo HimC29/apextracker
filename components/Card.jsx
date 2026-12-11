@@ -1,3 +1,4 @@
+// Themed card surface that becomes a Pressable when an onPress handler is supplied.
 import { StyleSheet, Text, View, Pressable } from 'react-native';
 import { useTheme } from '../hooks/useTheme';
 import { Colors } from '../constants/Theme';
@@ -33,6 +34,7 @@ const Card = ({ label, onPress, children, style }) => {
 
 export default Card;
 
+// Built per theme because the palette changes with light/dark mode.
 const createStyles = (theme) => StyleSheet.create({
     card: {
         backgroundColor: theme.uiBackground,

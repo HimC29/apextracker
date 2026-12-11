@@ -1,4 +1,5 @@
-import { StyleSheet, ScrollView, View } from 'react-native';
+// Latest tab: shows the full classification for the most recent race.
+import { StyleSheet, View } from 'react-native';
 import { Spacing } from '../../constants/Theme';
 import { useTheme } from '../../hooks/useTheme';
 import { useLastRace } from '../../hooks/useLastRace';
@@ -45,9 +46,6 @@ const Latest = () => {
 export default Latest;
 
 const styles = StyleSheet.create({
-    container: {
-        padding: Spacing.ml,
-    },
     header: {
         marginBottom: Spacing.md,
     },

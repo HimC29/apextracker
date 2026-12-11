@@ -1,3 +1,4 @@
+// ScrollView wrapper that provides pull-to-refresh, defaulting to a full F1 data refresh.
 import { useState, useCallback } from "react";
 import { StyleSheet, ScrollView, RefreshControl } from "react-native";
 import { Spacing, Colors } from "../constants/Theme";
@@ -18,6 +19,7 @@ export default function RefreshScrollView({
     const [localRefreshing, setLocalRefreshing] = useState(false);
 
     const handleRefresh = useCallback(async () => {
+        // Callers can supply their own refresh handler; otherwise refresh all shared F1 data.
         if (onRefresh) {
             await onRefresh();
             return;
@@ -27,6 +29,7 @@ export default function RefreshScrollView({
         setLocalRefreshing(false);
     }, [onRefresh, refreshAll]);
 
+    // Let a parent control the spinner while still supporting refreshes handled here.
     const isRefreshing = refreshing !== undefined ? refreshing : localRefreshing;
 
     return (

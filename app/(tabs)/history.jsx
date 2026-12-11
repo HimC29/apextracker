@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+// History tab placeholder; the feature has not been built yet.
+import { Text, View } from 'react-native'
 
 const History = () => {
   return (
@@ -10,5 +10,3 @@ const History = () => {
 }
 
 export default History
-
-const styles = StyleSheet.create({})

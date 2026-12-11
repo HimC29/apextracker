@@ -1,3 +1,4 @@
+// Date/time formatters pinned to en-GB so output stays consistent across device locales.
 export const formatLocalDate = (d) =>
     d.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 
