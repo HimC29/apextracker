@@ -72,6 +72,48 @@ export async function getLastRaceResults() {
     };
 }
 
+export async function getRaceResults(year, round) {
+    const data = await request(`/${year}/${round}/results.json`);
+    const race = data.RaceTable.Races[0];
+
+    if (!race) return null;
+
+    return {
+        raceName: race.raceName,
+        round: race.round,
+        date: race.date,
+        circuit: race.Circuit.circuitName,
+        results: race.Results.map((r) => ({
+            pos: r.position,
+            driver: `${r.Driver.givenName} ${r.Driver.familyName}`,
+            constructor: r.Constructor.name,
+            // Non-finishers have no lap time, so fall back to their status string.
+            time: r.status === "Finished" && r.Time ? r.Time.time : r.status,
+            points: r.points,
+        })),
+    };
+}
+
+export async function getQualifyingResults(year, round) {
+    const data = await request(`/${year}/${round}/qualifying.json`);
+    const race = data.RaceTable.Races[0];
+
+    if (!race || !race.QualifyingResults) return null;
+
+    return {
+        raceName: race.raceName,
+        round: race.round,
+        date: race.date,
+        circuit: race.Circuit.circuitName,
+        results: race.QualifyingResults.map((r) => ({
+            pos: r.position,
+            driver: `${r.Driver.givenName} ${r.Driver.familyName}`,
+            constructor: r.Constructor.name,
+            time: r.Q3 || r.Q2 || r.Q1 || "No time",
+        })),
+    };
+}
+
 const SESSIONS = [
     ["FirstPractice", "Practice 1"],
     ["SecondPractice", "Practice 2"],

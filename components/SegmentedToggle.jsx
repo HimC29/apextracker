@@ -4,11 +4,18 @@ import { useTheme } from "../hooks/useTheme";
 import { Spacing, Colors } from "../constants/Theme";
 import AppText from "./AppText";
 
-export default function SegmentedToggle({ options, value, onChange, style }) {
+export default function SegmentedToggle({ options, value, onChange, style, compact = false }) {
     const theme = useTheme();
 
     return (
-        <View style={[styles.container, { backgroundColor: theme.uiBackground }, style]}>
+        <View
+            style={[
+                styles.container,
+                compact && styles.containerCompact,
+                { backgroundColor: theme.uiBackground },
+                style,
+            ]}
+        >
             {options.map((option) => {
                 const isActive = option.value === value;
                 return (
@@ -17,12 +24,14 @@ export default function SegmentedToggle({ options, value, onChange, style }) {
                         onPress={() => onChange(option.value)}
                         style={[
                             styles.button,
+                            compact && styles.buttonCompact,
                             isActive && { backgroundColor: Colors.primary },
                         ]}
                     >
                         <AppText
                             style={[
                                 styles.text,
+                                compact && styles.textCompact,
                                 // Active segment has a solid brand fill, so force white for contrast.
                                 { color: isActive ? "#FFFFFF" : theme.text },
                             ]}
@@ -43,14 +52,26 @@ const styles = StyleSheet.create({
         padding: 4,
         marginBottom: Spacing.md,
     },
+    // Compact variant keeps the same layout but uses less vertical space.
+    containerCompact: {
+        borderRadius: 8,
+        padding: 2,
+    },
     button: {
         flex: 1,
         paddingVertical: Spacing.sm,
         borderRadius: 8,
         alignItems: "center",
     },
+    buttonCompact: {
+        paddingVertical: Spacing.xs,
+        borderRadius: 6,
+    },
     text: {
         fontWeight: "700",
         fontSize: 14,
+    },
+    textCompact: {
+        fontSize: 13,
     },
 });

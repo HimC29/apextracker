@@ -5,7 +5,7 @@ import { Spacing } from '../constants/Theme';
 import AppText from './AppText';
 import Card from './Card';
 
-const Leaderboard = ({ label, items = [] }) => {
+const Leaderboard = ({ label, items = [], compact = false }) => {
     const theme = useTheme();
 
     return (
@@ -15,6 +15,8 @@ const Leaderboard = ({ label, items = [] }) => {
                     key={item.pos}
                     style={[
                         styles.row,
+                        // Compact mode trims row spacing so more positions fit on screen.
+                        compact && styles.rowCompact,
                         // Separators belong between rows only, not after the last one.
                         index !== items.length - 1 && {
                             borderBottomWidth: 1,
@@ -22,12 +24,20 @@ const Leaderboard = ({ label, items = [] }) => {
                         },
                     ]}
                 >
-                    <AppText style={styles.pos}>{item.pos}</AppText>
+                    <AppText style={[styles.pos, compact && styles.posCompact]}>
+                        {item.pos}
+                    </AppText>
 
                     <View style={styles.driverContainer}>
                         <AppText style={styles.driver}>{item.driver}</AppText>
                         {item.subtext && (
-                            <AppText style={[styles.subtext, { color: theme.iconColor }]}>
+                            <AppText
+                                style={[
+                                    styles.subtext,
+                                    compact && styles.subtextCompact,
+                                    { color: theme.iconColor },
+                                ]}
+                            >
                                 {item.subtext}
                             </AppText>
                         )}
@@ -38,7 +48,13 @@ const Leaderboard = ({ label, items = [] }) => {
                             <AppText style={styles.rightText}>{item.rightText}</AppText>
                         )}
                         {item.rightSubtext && (
-                            <AppText style={[styles.rightSubtext, { color: theme.iconColor }]}>
+                            <AppText
+                                style={[
+                                    styles.rightSubtext,
+                                    compact && styles.rightSubtextCompact,
+                                    { color: theme.iconColor },
+                                ]}
+                            >
                                 {item.rightSubtext}
                             </AppText>
                         )}
@@ -57,12 +73,18 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: Spacing.sm,
     },
+    rowCompact: {
+        paddingVertical: Spacing.xs,
+    },
     pos: {
         width: 22,
         marginRight: Spacing.md,
         textAlign: 'center',
         fontWeight: '700',
         fontSize: 15,
+    },
+    posCompact: {
+        marginRight: Spacing.sm,
     },
     driverContainer: {
         flex: 1,
@@ -76,6 +98,9 @@ const styles = StyleSheet.create({
         fontSize: 12,
         marginTop: 2,
     },
+    subtextCompact: {
+        marginTop: 0,
+    },
     rightContainer: {
         alignItems: 'flex-end',
     },
@@ -86,5 +111,8 @@ const styles = StyleSheet.create({
     rightSubtext: {
         fontSize: 11,
         marginTop: 2,
+    },
+    rightSubtextCompact: {
+        marginTop: 0,
     },
 });
