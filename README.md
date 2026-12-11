@@ -17,14 +17,14 @@ Working right now:
 - History screen defaulting to the latest finished race, with season and finished-race pickers, a Race/Qualifying toggle, full race classifications, and qualifying times (best of Q1–Q3) with a graceful fallback when qualifying data is unavailable
 - Shared F1 data state via `F1Context` and `useFetch` for next race, last race, and standings, plus `useCalendar` caching for season schedules and `useSessionResults` for historical race/qualifying results
 - Pull-to-refresh (`RefreshScrollView`) across the Home, Latest, Standings, Calendar, and History screens to fetch updated data on demand
-- Light and dark color palettes via `useTheme` and centralized color/spacing tokens; the native appearance is currently set to dark in `app.json`
+- Light and dark color palettes via `useTheme` and centralized color/spacing tokens; the native appearance follows the system setting (`userInterfaceStyle: "automatic"` in `app.json`, powered by `expo-system-ui`)
 - Live F1 data fetched from the [Jolpica F1 API](https://jolpi.ca)
 
 ---
 
 ## Running
 
-This is an Expo Router project targeting iOS and Android. It is configured for portrait orientation with the `apextrackers` URL scheme, tablet support on iOS, and a dark native appearance in `app.json`.
+This is an Expo Router project targeting iOS and Android. It is configured for portrait orientation with the `apextrackers` URL scheme, tablet support on iOS, and automatic light/dark appearance following the system setting in `app.json`.
 
 ```bash
 git clone https://github.com/HimC29/apextracker
@@ -61,6 +61,7 @@ Installed via `npm install` from `package.json`:
 - [@expo/vector-icons](https://icons.expo.fyi) (`^15.1.1`) — Ionicons used in the bottom tab bar and calendar session-time toggle
 - [expo-font](https://docs.expo.dev/versions/latest/sdk/font/) (`~58.0.12`) — font loading required by `@expo/vector-icons`
 - [expo-status-bar](https://docs.expo.dev/versions/latest/sdk/status-bar/) (`~58.0.6`) — status bar styling
+- [expo-system-ui](https://docs.expo.dev/versions/latest/sdk/system-ui/) (`~58.0.7`) — applies automatic light/dark appearance and root view background on Android/iOS
 - [expo-constants](https://docs.expo.dev/versions/latest/sdk/constants/) (`~58.0.16`), [expo-linking](https://docs.expo.dev/versions/latest/sdk/linking/) (`~58.0.17`), and [expo-linear-gradient](https://docs.expo.dev/versions/latest/sdk/linear-gradient/) (`~58.0.4`) — supporting Expo modules
 - [react-native-safe-area-context](https://docs.expo.dev/versions/latest/sdk/safe-area-context/) (`~5.11.1`) — safe area handling for custom headers
 - [react-native-screens](https://docs.swmansion.com/react-native-screens/) (`~4.31.0`) — native screen primitives used by Expo Router
