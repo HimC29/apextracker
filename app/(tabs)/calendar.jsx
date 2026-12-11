@@ -8,7 +8,7 @@ import Card from '../../components/Card';
 import RefreshScrollView from '../../components/RefreshScrollView';
 
 const CURRENT_YEAR = new Date().getFullYear();
-const YEARS = Array.from({ length: CURRENT_YEAR - 2017 }, (_, i) => String(CURRENT_YEAR - i));
+const YEARS = Array.from({ length: CURRENT_YEAR - 1949 }, (_, i) => String(CURRENT_YEAR - i));
 
 const Calendar = () => {
     const theme = useTheme();
