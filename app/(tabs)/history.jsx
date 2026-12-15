@@ -1,6 +1,7 @@
 // History tab: browse finished races by season and view race or qualifying results.
 import { useCallback, useMemo, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 import { Spacing } from "../../constants/Theme";
 import { useTheme } from "../../hooks/useTheme";
@@ -8,10 +9,10 @@ import { useCalendar } from "../../hooks/useCalendar";
 import { useSessionResults } from "../../hooks/useSessionResults";
 import AppText from "../../components/AppText";
 import Leaderboard from "../../components/Leaderboard";
-import PillRow from "../../components/PillRow";
 import RefreshScrollView from "../../components/RefreshScrollView";
 import SegmentedToggle from "../../components/SegmentedToggle";
-import { localDateString } from "../../utils/time";
+import SelectorModal from "../../components/SelectorModal";
+import { formatLocalDay, localDateString } from "../../utils/time";
 
 const CURRENT_YEAR = new Date().getFullYear();
 // The first world championship was 1950, so 1949 is the exclusive lower bound.
@@ -33,6 +34,7 @@ const History = () => {
     const [yearManuallySelected, setYearManuallySelected] = useState(false);
     const [round, setRound] = useState(null);
     const [session, setSession] = useState("race");
+    const [selector, setSelector] = useState(null);
     const [refreshing, setRefreshing] = useState(false);
     const scrollRef = useRef(null);
 
@@ -128,9 +130,16 @@ const History = () => {
         () =>
             finishedRaces.map((race) => ({
                 value: race.round,
-                label: race.raceName.replace(" Grand Prix", ""),
+                label: race.raceName,
+                sublabel: `Round ${race.round} · ${formatLocalDay(new Date(`${race.date}T00:00:00`))}`,
+                // Extra haystack so the selector search also matches circuit/location.
+                search: `${race.circuit} ${race.locality} ${race.country}`,
             })),
         [finishedRaces],
+    );
+
+    const selectedRace = finishedRaces.find(
+        (race) => race.round === effectiveRound,
     );
 
     const items = useMemo(
@@ -162,24 +171,63 @@ const History = () => {
     return (
         <View style={[styles.screen, { backgroundColor: theme.background }]}>
             <View style={[styles.bar, { borderBottomColor: theme.border }]}>
-                <PillRow
-                    options={YEAR_OPTIONS}
-                    value={year}
-                    onChange={handleYearChange}
-                    compact
-                />
-            </View>
-
-            {finishedRaces.length > 0 && (
-                <View style={[styles.bar, { borderBottomColor: theme.border }]}>
-                    <PillRow
-                        options={raceOptions}
-                        value={effectiveRound}
-                        onChange={handleRaceChange}
-                        compact
-                    />
+                <View style={styles.toolbarRow}>
+                    <Pressable
+                        style={[
+                            styles.dropdownButton,
+                            styles.yearButton,
+                            { backgroundColor: theme.uiBackground },
+                        ]}
+                        onPress={() => setSelector("year")}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Select year, currently ${year}`}
+                    >
+                        <AppText style={styles.dropdownText}>{year}</AppText>
+                        <Ionicons
+                            name="chevron-down"
+                            size={16}
+                            color={theme.iconColor}
+                        />
+                    </Pressable>
+                    <Pressable
+                        style={[
+                            styles.dropdownButton,
+                            styles.dropdownButtonWide,
+                            {
+                                backgroundColor: theme.uiBackground,
+                                opacity: finishedRaces.length ? 1 : 0.5,
+                            },
+                        ]}
+                        disabled={!finishedRaces.length}
+                        onPress={() => setSelector("race")}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Select race, currently ${selectedRace?.raceName ?? "none"}`}
+                    >
+                        <AppText
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                            style={[
+                                styles.dropdownText,
+                                styles.dropdownButtonWideText,
+                            ]}
+                        >
+                            {calendarLoading
+                                ? "Loading..."
+                                : selectedRace
+                                  ? selectedRace.raceName.replace(
+                                        " Grand Prix",
+                                        "",
+                                    )
+                                  : "No races"}
+                        </AppText>
+                        <Ionicons
+                            name="chevron-down"
+                            size={16}
+                            color={theme.iconColor}
+                        />
+                    </Pressable>
                 </View>
-            )}
+            </View>
 
             <View
                 style={[styles.toggleBar, { borderBottomColor: theme.border }]}
@@ -223,6 +271,31 @@ const History = () => {
                     />
                 )}
             </RefreshScrollView>
+
+            <SelectorModal
+                visible={selector === "year"}
+                onClose={() => setSelector(null)}
+                title="Select year"
+                options={YEAR_OPTIONS}
+                selectedValue={year}
+                onSelect={(newYear) => {
+                    handleYearChange(newYear);
+                    setSelector(null);
+                }}
+                searchPlaceholder="Search years"
+            />
+            <SelectorModal
+                visible={selector === "race"}
+                onClose={() => setSelector(null)}
+                title="Select race"
+                options={raceOptions}
+                selectedValue={effectiveRound}
+                onSelect={(newRound) => {
+                    handleRaceChange(newRound);
+                    setSelector(null);
+                }}
+                searchPlaceholder="Search by GP, circuit, or round"
+            />
         </View>
     );
 };
@@ -242,5 +315,32 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.ml,
         paddingVertical: Spacing.xs,
         borderBottomWidth: 1,
+    },
+    toolbarRow: {
+        flexDirection: "row",
+        gap: Spacing.sm,
+        paddingHorizontal: Spacing.ml,
+    },
+    dropdownButton: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.sm,
+        borderRadius: 20,
+    },
+    yearButton: {
+        width: 108,
+    },
+    dropdownButtonWide: {
+        flex: 1,
+    },
+    dropdownText: {
+        fontWeight: "700",
+        fontSize: 13,
+    },
+    dropdownButtonWideText: {
+        flex: 1,
+        marginRight: Spacing.xs,
     },
 });
