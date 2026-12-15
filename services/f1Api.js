@@ -67,13 +67,29 @@ function mapRaceResults(race) {
                 Number.isFinite(grid) && grid > 0 && Number.isFinite(position)
                     ? grid - position
                     : null;
+            // Lapped finishers completed fewer laps than the winner
+            // (the first result), so show how many laps down they are.
+            // Retirements also have fewer laps but must not show this.
+            const winnerLaps = Number(race.Results[0]?.laps);
+            const lapsCompleted = Number(r.laps);
+            const lapsDown =
+                r.status === "Lapped" &&
+                Number.isFinite(winnerLaps) &&
+                Number.isFinite(lapsCompleted)
+                    ? winnerLaps - lapsCompleted
+                    : null;
             return {
                 pos: r.position,
                 driver: `${r.Driver.givenName} ${r.Driver.familyName}`,
                 constructor: r.Constructor.name,
-                // Non-finishers have no lap time, so fall back to their status string.
+                // Lapped finishers show laps down; other non-finishers have
+                // no lap time, so fall back to their status string.
                 time:
-                    r.status === "Finished" && r.Time ? r.Time.time : r.status,
+                    lapsDown != null && lapsDown > 0
+                        ? `+${lapsDown} LAP${lapsDown === 1 ? "" : "S"}`
+                        : r.status === "Finished" && r.Time
+                          ? r.Time.time
+                          : r.status,
                 points: r.points,
                 positionsGained: gained !== 0 ? gained : null,
                 hasFastestLap: r.FastestLap?.rank === "1",
