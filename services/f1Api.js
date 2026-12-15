@@ -28,8 +28,12 @@ export async function getNextRace() {
     };
 }
 
-export async function getDriverStandings() {
-    const data = await request(`/current/driverStandings.json`);
+export async function getDriverStandings(year, round) {
+    const path =
+        year && round
+            ? `/${year}/${round}/driverStandings.json`
+            : `/current/driverStandings.json`;
+    const data = await request(path);
     const lists = data?.StandingsTable?.StandingsLists ?? [];
     if (!lists.length) return [];
     const list = lists[0].DriverStandings;
@@ -42,8 +46,12 @@ export async function getDriverStandings() {
     }));
 }
 
-export async function getConstructorStandings() {
-    const data = await request(`/current/constructorStandings.json`);
+export async function getConstructorStandings(year, round) {
+    const path =
+        year && round
+            ? `/${year}/${round}/constructorStandings.json`
+            : `/current/constructorStandings.json`;
+    const data = await request(path);
     const lists = data?.StandingsTable?.StandingsLists ?? [];
     if (!lists.length) return [];
     const list = lists[0].ConstructorStandings;

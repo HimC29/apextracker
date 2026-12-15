@@ -1,7 +1,6 @@
 // History tab: browse finished races by season and view race or qualifying results.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BackHandler, Pressable, StyleSheet, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 
 import { Spacing } from "../../constants/Theme";
 import { useTheme } from "../../hooks/useTheme";
@@ -9,6 +8,7 @@ import { useCalendar } from "../../hooks/useCalendar";
 import { useSessionResults } from "../../hooks/useSessionResults";
 import AppText from "../../components/AppText";
 import Leaderboard from "../../components/Leaderboard";
+import DropdownButton from "../../components/DropdownButton";
 import RefreshScrollView from "../../components/RefreshScrollView";
 import SegmentedToggle from "../../components/SegmentedToggle";
 import SelectorDropdown from "../../components/SelectorDropdown";
@@ -28,50 +28,6 @@ const SESSION_OPTIONS = [
     { label: "Sprint", value: "sprint" },
     { label: "Qualifying", value: "quali" },
 ];
-
-function DropdownButton({
-    theme,
-    label,
-    accessibilityLabel,
-    onPress,
-    disabled = false,
-    wide = false,
-    opacity,
-    isOpen,
-}) {
-    return (
-        <Pressable
-            style={[
-                styles.dropdownButton,
-                wide ? styles.dropdownButtonWide : styles.yearButton,
-                {
-                    backgroundColor: theme.uiBackground,
-                    ...(opacity !== undefined ? { opacity } : null),
-                },
-            ]}
-            onPress={onPress}
-            disabled={disabled}
-            accessibilityRole="button"
-            accessibilityLabel={accessibilityLabel}
-        >
-            <AppText
-                numberOfLines={wide ? 1 : undefined}
-                ellipsizeMode={wide ? "tail" : undefined}
-                style={[
-                    styles.dropdownText,
-                    wide && styles.dropdownButtonWideText,
-                ]}
-            >
-                {label}
-            </AppText>
-            <Ionicons
-                name={isOpen ? "chevron-up" : "chevron-down"}
-                size={16}
-                color={theme.iconColor}
-            />
-        </Pressable>
-    );
-}
 
 const History = () => {
     const theme = useTheme();
@@ -264,7 +220,6 @@ const History = () => {
                 <View style={[styles.bar, { borderBottomColor: theme.border }]}>
                     <View style={styles.toolbarRow}>
                         <DropdownButton
-                            theme={theme}
                             label={year}
                             accessibilityLabel={`Select year, currently ${year}`}
                             onPress={() =>
@@ -273,7 +228,6 @@ const History = () => {
                             isOpen={selector === "year"}
                         />
                         <DropdownButton
-                            theme={theme}
                             label={
                                 calendarLoading
                                     ? "Loading..."
@@ -340,11 +294,27 @@ const History = () => {
                 )}
 
                 {showResults && (
-                    <Leaderboard
-                        label={`${sessionResults.raceName} ${year}`}
-                        items={items}
-                        compact
-                    />
+                    <>
+                        <View style={styles.header}>
+                            <AppText title style={styles.raceTitle}>
+                                {sessionResults.raceName}
+                            </AppText>
+                            <AppText
+                                style={[
+                                    styles.subtitle,
+                                    { color: theme.iconColor },
+                                ]}
+                            >
+                                Round {sessionResults.round} ·{" "}
+                                {sessionResults.circuit} · {sessionResults.date}
+                            </AppText>
+                        </View>
+                        <Leaderboard
+                            label="Classification"
+                            items={items}
+                            compact
+                        />
+                    </>
                 )}
             </RefreshScrollView>
 
@@ -426,26 +396,14 @@ const styles = StyleSheet.create({
         gap: Spacing.sm,
         paddingHorizontal: Spacing.ml,
     },
-    dropdownButton: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingHorizontal: Spacing.md,
-        paddingVertical: Spacing.sm,
-        borderRadius: 20,
+    header: {
+        marginBottom: Spacing.md,
     },
-    yearButton: {
-        width: 108,
+    raceTitle: {
+        fontSize: 22,
     },
-    dropdownButtonWide: {
-        flex: 1,
-    },
-    dropdownText: {
-        fontWeight: "700",
+    subtitle: {
         fontSize: 13,
-    },
-    dropdownButtonWideText: {
-        flex: 1,
-        marginRight: Spacing.xs,
+        marginTop: 4,
     },
 });
