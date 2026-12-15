@@ -24,9 +24,9 @@ This is a sideloaded preview build, not a Play Store release — yet. An interne
 
 - **Home** — upcoming race, a podium preview of the last race, and the top 3 in the drivers' standings. Tap a card to jump to the full screen. The footer shows the current app version.
 - **Latest** — the full classification from the most recent race: constructor, positions gained/lost, a fastest-lap marker, finishing time or laps down, and points. Retired drivers are greyed out.
-- **Standings** — full Driver and Constructor championship standings with wins and the gap to the leader, switchable with one tap.
+- **Standings** — Driver and Constructor championship standings after any selected round (1950–today) with wins and the gap to the leader, switchable with one tap. Constructors are available from 1958 onward.
 - **Calendar** — pick any season from 1950 to today from the year dropdown, with the next race highlighted and auto-scrolled into view (current season). Expand a race to see session times in your local timezone (2007 onward).
-- **History** — browse finished races by season using searchable dropdown selectors for year and Grand Prix, and view race, sprint (sprint weekends only), or qualifying results (best of Q1–Q3). Race/sprint classifications show positions gained/lost, a fastest-lap marker, laps down for lapped finishers, and retired drivers greyed out. Results are cached per season/round/session, so revisiting a race or toggling sessions is instant. Before the first race of a season, it defaults to last season.
+- **History** — browse finished races by season using searchable dropdown selectors for year and Grand Prix, and view race, sprint (sprint weekends only), or qualifying results (best of Q1–Q3). Race/sprint classifications show positions gained/lost, a fastest-lap marker, laps down for lapped finishers, and retired drivers greyed out, under a round/circuit/date header. Results are cached per season/round/session, so revisiting a race or toggling sessions is instant. Before the first race of a season, it defaults to last season.
 
 The app follows your phone's light/dark setting, every screen supports pull-to-refresh, and load errors show a Retry button.
 
@@ -69,6 +69,14 @@ npx eas-cli@latest build --platform android --profile preview
 `preview` produces an installable APK; `production` produces store-ready builds and auto-increments the build number. A build typically takes around 15 minutes (queue plus compile) — that's normal.
 
 ## Changelog
+
+### v1.4.0
+
+Historical standings by year and round.
+
+- Standings can now be browsed after any finished race using searchable year/GP dropdowns, cached per round with the other championship prefetched; the Constructors tab is hidden before 1958
+- History results headers now show round, circuit, and date, matching Latest
+- Developer: extracted a shared dropdown button component for History/Standings; no behavior changes
 
 ### v1.3.0
 
