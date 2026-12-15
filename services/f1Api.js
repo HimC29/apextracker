@@ -50,15 +50,15 @@ export async function getConstructorStandings() {
     }));
 }
 
-// Shared race/classification mapping used by both the last-race and
-// per-year/round results endpoints, which return identical shapes.
-function mapRaceResults(race) {
+// Shared classification mapping used by the last-race, per-year/round
+// race, and sprint endpoints, which return identical result shapes.
+function mapRaceResults(race, results = race.Results) {
     return {
         raceName: race.raceName,
         round: race.round,
         date: race.date,
         circuit: race.Circuit.circuitName,
-        results: race.Results.map((r) => {
+        results: results.map((r) => {
             const grid = Number(r.grid);
             const position = Number(r.position);
             // Show only the places gained/lost, not the grid slot itself.
@@ -70,7 +70,7 @@ function mapRaceResults(race) {
             // Lapped finishers completed fewer laps than the winner
             // (the first result), so show how many laps down they are.
             // Retirements also have fewer laps but must not show this.
-            const winnerLaps = Number(race.Results[0]?.laps);
+            const winnerLaps = Number(results[0]?.laps);
             const lapsCompleted = Number(r.laps);
             const lapsDown =
                 r.status === "Lapped" &&
@@ -116,6 +116,16 @@ export async function getRaceResults(year, round) {
     if (!race) return null;
 
     return mapRaceResults(race);
+}
+
+export async function getSprintResults(year, round) {
+    const data = await request(`/${year}/${round}/sprint.json`);
+    const race = data.RaceTable.Races[0];
+
+    // Non-sprint weekends return no race at all.
+    if (!race?.SprintResults) return null;
+
+    return mapRaceResults(race, race.SprintResults);
 }
 
 export async function getQualifyingResults(year, round) {

@@ -161,15 +161,18 @@ export default function SelectorModal({
                                         ]}
                                     >
                                         <View style={styles.rowText}>
-                                            <AppText
-                                                style={
-                                                    isSelected
-                                                        ? styles.rowLabelSelected
-                                                        : undefined
-                                                }
-                                            >
-                                                {item.label}
-                                            </AppText>
+                                            <View style={styles.labelRow}>
+                                                <AppText
+                                                    style={[
+                                                        styles.rowLabel,
+                                                        isSelected &&
+                                                            styles.rowLabelSelected,
+                                                    ]}
+                                                >
+                                                    {item.label}
+                                                </AppText>
+                                                {item.badge}
+                                            </View>
                                             {item.sublabel && (
                                                 <AppText
                                                     style={[
@@ -241,6 +244,14 @@ const styles = StyleSheet.create({
     },
     rowText: {
         flex: 1,
+    },
+    labelRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: Spacing.sm,
+    },
+    rowLabel: {
+        flexShrink: 1,
     },
     rowLabelSelected: {
         fontWeight: "700",

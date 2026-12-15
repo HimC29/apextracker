@@ -12,6 +12,7 @@ import Leaderboard from "../../components/Leaderboard";
 import RefreshScrollView from "../../components/RefreshScrollView";
 import SegmentedToggle from "../../components/SegmentedToggle";
 import SelectorModal from "../../components/SelectorModal";
+import SprintBadge from "../../components/SprintBadge";
 import { formatLocalDay, localDateString } from "../../utils/time";
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -23,6 +24,7 @@ const YEAR_OPTIONS = YEARS.map((year) => ({ value: year, label: year }));
 
 const SESSION_OPTIONS = [
     { label: "Race", value: "race" },
+    { label: "Sprint", value: "sprint" },
     { label: "Qualifying", value: "quali" },
 ];
 
@@ -75,12 +77,26 @@ const History = () => {
         ? round
         : (finishedRaces[finishedRaces.length - 1]?.round ?? null);
 
+    const selectedRace = finishedRaces.find(
+        (race) => race.round === effectiveRound,
+    );
+    const hasSprint = selectedRace?.sessions?.some((s) => s.name === "Sprint");
+    // Sprint only exists for sprint weekends, so the Sprint segment comes
+    // and goes with the selected race; if it was active for a non-sprint
+    // race, fall back to Race (the Sprint preference resumes if the user
+    // later picks a sprint weekend again).
+    const effectiveSession =
+        session === "sprint" && !hasSprint ? "race" : session;
+    const sessionOptions = hasSprint
+        ? SESSION_OPTIONS
+        : SESSION_OPTIONS.filter((o) => o.value !== "sprint");
+
     const {
         data,
         loading: resultsLoading,
         error: resultsError,
         refetch,
-    } = useSessionResults(year, effectiveRound, session);
+    } = useSessionResults(year, effectiveRound, effectiveSession);
 
     const loading = calendarLoading || resultsLoading;
     const error = calendarError || resultsError;
@@ -128,24 +144,26 @@ const History = () => {
 
     const raceOptions = useMemo(
         () =>
-            finishedRaces.map((race) => ({
-                value: race.round,
-                label: race.raceName,
-                sublabel: `Round ${race.round} · ${formatLocalDay(new Date(`${race.date}T00:00:00`))}`,
-                // Extra haystack so the selector search also matches circuit/location.
-                search: `${race.circuit} ${race.locality} ${race.country}`,
-            })),
+            finishedRaces.map((race) => {
+                const isSprint = race.sessions?.some(
+                    (s) => s.name === "Sprint",
+                );
+                return {
+                    value: race.round,
+                    label: race.raceName,
+                    badge: isSprint ? <SprintBadge /> : undefined,
+                    sublabel: `Round ${race.round} · ${formatLocalDay(new Date(`${race.date}T00:00:00`))}`,
+                    // Extra haystack so selector search also matches circuit/location (and "sprint").
+                    search: `${race.circuit} ${race.locality} ${race.country} ${isSprint ? "sprint" : ""}`,
+                };
+            }),
         [finishedRaces],
-    );
-
-    const selectedRace = finishedRaces.find(
-        (race) => race.round === effectiveRound,
     );
 
     const items = useMemo(
         () =>
             data?.results?.map((result) =>
-                session === "race"
+                effectiveSession !== "quali"
                     ? {
                           pos: result.pos,
                           driver: result.driver,
@@ -163,7 +181,7 @@ const History = () => {
                           rightText: result.time,
                       },
             ) ?? [],
-        [data, session],
+        [data, effectiveSession],
     );
 
     const noResults = !data || !data.results || data.results.length === 0;
@@ -233,10 +251,10 @@ const History = () => {
                 style={[styles.toggleBar, { borderBottomColor: theme.border }]}
             >
                 <SegmentedToggle
-                    value={session}
+                    value={effectiveSession}
                     onChange={handleSessionChange}
                     style={{ marginBottom: 0 }}
-                    options={SESSION_OPTIONS}
+                    options={sessionOptions}
                     compact
                 />
             </View>
@@ -258,8 +276,11 @@ const History = () => {
                     finishedRaces.length > 0 &&
                     noResults && (
                         <AppText>
-                            No {session === "race" ? "race" : "qualifying"} data
-                            for this race.
+                            No{" "}
+                            {SESSION_OPTIONS.find(
+                                (o) => o.value === effectiveSession,
+                            )?.label.toLowerCase()}{" "}
+                            data for this race.
                         </AppText>
                     )}
 

@@ -1,35 +1,43 @@
-// Fetches race or qualifying results for a selected season and round.
+// Fetches race, sprint, or qualifying results for a selected season and round.
 // Results are cached per session so revisiting a race (or toggling
-// race/qualifying) is served instantly instead of refetching.
+// sessions) is served instantly instead of refetching.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getQualifyingResults, getRaceResults } from "../services/f1Api";
+import {
+    getQualifyingResults,
+    getRaceResults,
+    getSprintResults,
+} from "../services/f1Api";
+
+const SESSIONS = ["race", "sprint", "quali"];
 
 // Module-level so the cache survives hook unmounts when navigating between screens.
 const resultsCache = {};
 
 function fetchSession(year, round, session) {
-    return session === "quali"
-        ? getQualifyingResults(year, round)
-        : getRaceResults(year, round);
+    if (session === "quali") return getQualifyingResults(year, round);
+    if (session === "sprint") return getSprintResults(year, round);
+    return getRaceResults(year, round);
 }
 
 function cacheKey(year, round, session) {
     return `${year}/${round}/${session}`;
 }
 
-// Warm the cache for the other session of the same race, since toggling
-// race/qualifying is the common next tap. Failures are ignored: the
-// results will simply be fetched on demand when actually selected.
-function prefetchOtherSession(year, round, session) {
+// Warm the cache for the other sessions of the same race, since toggling
+// between them is the common next tap. Failures are ignored: the results
+// will simply be fetched on demand when actually selected.
+function prefetchOtherSessions(year, round, session) {
     if (round == null) return;
-    const other = session === "quali" ? "race" : "quali";
-    const key = cacheKey(year, round, other);
-    if (key in resultsCache) return;
-    fetchSession(year, round, other)
-        .then((result) => {
-            resultsCache[key] = result;
-        })
-        .catch(() => {});
+    for (const other of SESSIONS) {
+        if (other === session) continue;
+        const key = cacheKey(year, round, other);
+        if (key in resultsCache) continue;
+        fetchSession(year, round, other)
+            .then((result) => {
+                resultsCache[key] = result;
+            })
+            .catch(() => {});
+    }
 }
 
 export function useSessionResults(year, round, session) {
@@ -60,7 +68,10 @@ export function useSessionResults(year, round, session) {
                     loading: false,
                     error: null,
                 });
-                setTimeout(() => prefetchOtherSession(year, round, session), 0);
+                setTimeout(
+                    () => prefetchOtherSessions(year, round, session),
+                    0,
+                );
                 return;
             }
 
@@ -77,7 +88,10 @@ export function useSessionResults(year, round, session) {
                         error: null,
                     });
                 }
-                setTimeout(() => prefetchOtherSession(year, round, session), 0);
+                setTimeout(
+                    () => prefetchOtherSessions(year, round, session),
+                    0,
+                );
             } catch (err) {
                 if (id === requestId.current) {
                     setState({ key, data: null, loading: false, error: err });

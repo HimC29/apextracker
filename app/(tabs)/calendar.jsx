@@ -8,6 +8,7 @@ import { useCalendar } from "../../hooks/useCalendar";
 import AppText from "../../components/AppText";
 import Card from "../../components/Card";
 import SessionTimes from "../../components/SessionTimes";
+import SprintBadge from "../../components/SprintBadge";
 import RefreshScrollView from "../../components/RefreshScrollView";
 import {
     formatLocalDate,
@@ -209,25 +210,7 @@ const Calendar = () => {
                                             {race.sessions?.some(
                                                 (session) =>
                                                     session.name === "Sprint",
-                                            ) && (
-                                                <View
-                                                    style={[
-                                                        styles.badge,
-                                                        styles.sprintBadge,
-                                                    ]}
-                                                >
-                                                    <AppText
-                                                        style={[
-                                                            styles.badgeText,
-                                                            {
-                                                                color: Colors.primary,
-                                                            },
-                                                        ]}
-                                                    >
-                                                        SPRINT
-                                                    </AppText>
-                                                </View>
-                                            )}
+                                            ) && <SprintBadge />}
                                             {race.round === nextRound && (
                                                 <View
                                                     style={[
@@ -347,12 +330,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.sm,
         paddingVertical: 3,
         borderRadius: 6,
-    },
-    sprintBadge: {
-        backgroundColor: "transparent",
-        borderWidth: 1,
-        borderColor: Colors.primary,
-        paddingVertical: 2,
     },
     badgeText: {
         fontSize: 11,
