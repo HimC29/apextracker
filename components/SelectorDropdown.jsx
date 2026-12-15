@@ -78,7 +78,11 @@ export default function SelectorDropdown({
             ]}
         >
             <View style={styles.header}>
-                <AppText title style={{ fontSize: 18 }}>
+                <AppText
+                    title
+                    numberOfLines={1}
+                    style={{ fontSize: 18, lineHeight: 22, flexShrink: 1 }}
+                >
                     {title}
                 </AppText>
                 <Pressable
@@ -115,6 +119,7 @@ export default function SelectorDropdown({
                 <FlatList
                     ref={listRef}
                     data={filteredOptions}
+                    contentContainerStyle={styles.listContent}
                     keyExtractor={(option) => String(option.value)}
                     // Render every row up front (at most ~77) so the
                     // selected item's offset is measurable on open.
@@ -196,7 +201,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderRadius: 16,
         paddingHorizontal: Spacing.md,
-        paddingTop: Spacing.sm,
+        paddingTop: Spacing.md,
         paddingBottom: Spacing.sm,
         shadowColor: "#000000",
         shadowOpacity: 0.25,
@@ -207,6 +212,7 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
+        marginHorizontal: Spacing.sm,
         marginBottom: Spacing.md,
     },
     search: {
@@ -214,7 +220,11 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.md,
         paddingVertical: Spacing.sm,
         fontSize: 15,
+        marginHorizontal: Spacing.sm,
         marginBottom: Spacing.sm,
+    },
+    listContent: {
+        paddingHorizontal: Spacing.sm,
     },
     row: {
         flexDirection: "row",
