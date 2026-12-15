@@ -13,6 +13,7 @@ import RefreshScrollView from "../../components/RefreshScrollView";
 import SegmentedToggle from "../../components/SegmentedToggle";
 import SelectorDropdown from "../../components/SelectorDropdown";
 import SprintBadge from "../../components/SprintBadge";
+import RetryButton from "../../components/RetryButton";
 import { formatLocalDay, localDateString } from "../../utils/time";
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -301,7 +302,12 @@ const History = () => {
                 onRefresh={handleRefresh}
             >
                 {loading && <AppText>Loading...</AppText>}
-                {error && <AppText>Couldn’t load these results</AppText>}
+                {error && (
+                    <>
+                        <AppText>Couldn’t load these results</AppText>
+                        <RetryButton onPress={handleRefresh} />
+                    </>
+                )}
 
                 {!loading && !error && finishedRaces.length === 0 && (
                     <AppText>No finished races for {year}</AppText>

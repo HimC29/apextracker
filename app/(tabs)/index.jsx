@@ -15,6 +15,7 @@ import { Spacing, Colors } from "../../constants/Theme";
 import AppText from "../../components/AppText";
 import Card from "../../components/Card";
 import LeaderboardCard from "../../components/LeaderboardCard";
+import RetryButton from "../../components/RetryButton";
 
 import { useNextRace } from "../../hooks/useNextRace";
 import { useLastRace } from "../../hooks/useLastRace";
@@ -28,12 +29,23 @@ const Index = () => {
     const isTablet = width >= 768;
     const router = useRouter();
 
-    const { nextRace, loading: nextLoading, error: nextError } = useNextRace();
-    const { lastRace, loading: lastLoading, error: lastError } = useLastRace();
+    const {
+        nextRace,
+        loading: nextLoading,
+        error: nextError,
+        refetch: nextRefetch,
+    } = useNextRace();
+    const {
+        lastRace,
+        loading: lastLoading,
+        error: lastError,
+        refetch: lastRefetch,
+    } = useLastRace();
     const {
         standings,
         loading: standingsLoading,
         error: standingsError,
+        refetch: standingsRefetch,
     } = useDriverStandings();
 
     return (
@@ -72,7 +84,10 @@ const Index = () => {
                 >
                     {nextLoading && <AppText>Loading...</AppText>}
                     {nextError && (
-                        <AppText>Couldn’t load the next race</AppText>
+                        <>
+                            <AppText>Couldn’t load the next race</AppText>
+                            <RetryButton onPress={nextRefetch} />
+                        </>
                     )}
                     {!nextLoading && !nextError && !nextRace && (
                         <AppText>
@@ -102,6 +117,7 @@ const Index = () => {
                         loading={lastLoading}
                         error={lastError}
                         errorMessage="Couldn’t load the last race"
+                        onRetry={lastRefetch}
                         theme={theme}
                         style={[styles.card, isTablet && styles.rowCard]}
                         onPress={() => router.push("/latest")}
@@ -116,6 +132,7 @@ const Index = () => {
                         loading={standingsLoading}
                         error={standingsError}
                         errorMessage="Couldn’t load standings"
+                        onRetry={standingsRefetch}
                         theme={theme}
                         style={[styles.card, isTablet && styles.rowCard]}
                         onPress={() => router.push("/standings")}

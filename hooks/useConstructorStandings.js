@@ -6,6 +6,7 @@ export function useConstructorStandings() {
         data: standings,
         loading,
         error,
+        refetch,
     } = useF1Data().constructorStandings;
-    return { standings, loading, error };
+    return { standings, loading, error, refetch };
 }

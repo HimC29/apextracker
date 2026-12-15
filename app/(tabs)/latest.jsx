@@ -5,16 +5,22 @@ import { useTheme } from "../../hooks/useTheme";
 import { useLastRace } from "../../hooks/useLastRace";
 import AppText from "../../components/AppText";
 import Leaderboard from "../../components/Leaderboard";
+import RetryButton from "../../components/RetryButton";
 import RefreshScrollView from "../../components/RefreshScrollView";
 
 const Latest = () => {
     const theme = useTheme();
-    const { lastRace, loading, error } = useLastRace();
+    const { lastRace, loading, error, refetch } = useLastRace();
 
     return (
         <RefreshScrollView>
             {loading && <AppText>Loading latest results...</AppText>}
-            {error && <AppText>Couldn’t load the latest results</AppText>}
+            {error && (
+                <>
+                    <AppText>Couldn’t load the latest results</AppText>
+                    <RetryButton onPress={refetch} />
+                </>
+            )}
 
             {lastRace && (
                 <>

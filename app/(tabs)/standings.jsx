@@ -7,6 +7,7 @@ import { useDriverStandings } from "../../hooks/useDriverStandings";
 import { useConstructorStandings } from "../../hooks/useConstructorStandings";
 import AppText from "../../components/AppText";
 import Leaderboard from "../../components/Leaderboard";
+import RetryButton from "../../components/RetryButton";
 import RefreshScrollView from "../../components/RefreshScrollView";
 import SegmentedToggle from "../../components/SegmentedToggle";
 
@@ -19,11 +20,13 @@ const Standings = () => {
         standings: driverStandings,
         loading: driverLoading,
         error: driverError,
+        refetch: driverRefetch,
     } = useDriverStandings();
     const {
         standings: constructorStandings,
         loading: constructorLoading,
         error: constructorError,
+        refetch: constructorRefetch,
     } = useConstructorStandings();
 
     const handleTabChange = (newTab) => {
@@ -90,7 +93,18 @@ const Standings = () => {
 
             <RefreshScrollView scrollRef={scrollRef}>
                 {loading && <AppText>Loading standings...</AppText>}
-                {error && <AppText>Couldn’t load standings</AppText>}
+                {error && (
+                    <>
+                        <AppText>Couldn’t load standings</AppText>
+                        <RetryButton
+                            onPress={
+                                tab === "drivers"
+                                    ? driverRefetch
+                                    : constructorRefetch
+                            }
+                        />
+                    </>
+                )}
 
                 {!loading && !error && items.length > 0 && (
                     <Leaderboard

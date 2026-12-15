@@ -2,6 +2,7 @@
 import { View, StyleSheet } from "react-native";
 import Card from "./Card";
 import AppText from "./AppText";
+import RetryButton from "./RetryButton";
 import { Spacing, Colors } from "../constants/Theme";
 
 export default function LeaderboardCard({
@@ -10,6 +11,7 @@ export default function LeaderboardCard({
     loading,
     error,
     errorMessage,
+    onRetry,
     theme,
     onPress,
     style,
@@ -20,7 +22,12 @@ export default function LeaderboardCard({
     return (
         <Card label={label} onPress={onPress} style={style}>
             {loading && <AppText>Loading...</AppText>}
-            {error && <AppText>{errorMessage}</AppText>}
+            {error && (
+                <>
+                    <AppText>{errorMessage}</AppText>
+                    {onRetry && <RetryButton onPress={onRetry} />}
+                </>
+            )}
             {previewItems.length > 0 && (
                 <View>
                     {previewItems.map((item, index) => (

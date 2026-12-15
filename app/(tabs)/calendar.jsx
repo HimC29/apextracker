@@ -9,6 +9,7 @@ import AppText from "../../components/AppText";
 import Card from "../../components/Card";
 import SessionTimes from "../../components/SessionTimes";
 import SprintBadge from "../../components/SprintBadge";
+import RetryButton from "../../components/RetryButton";
 import RefreshScrollView from "../../components/RefreshScrollView";
 import {
     formatLocalDate,
@@ -149,7 +150,12 @@ const Calendar = () => {
                     <AppText>Loading {selectedYear} calendar...</AppText>
                 )}
                 {error && (
-                    <AppText>Couldn’t load the {selectedYear} calendar</AppText>
+                    <>
+                        <AppText>
+                            Couldn’t load the {selectedYear} calendar
+                        </AppText>
+                        <RetryButton onPress={refetch} />
+                    </>
                 )}
 
                 {!loading && !error && races.length === 0 && (
