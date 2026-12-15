@@ -1,6 +1,7 @@
 // Calendar tab: lets the user pick a season and highlights/auto-scrolls to the next race.
 import { useState, useCallback, useRef, useEffect } from "react";
-import { StyleSheet, ScrollView, View, Pressable } from "react-native";
+import { BackHandler, StyleSheet, View, Pressable } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 import { Spacing, Colors } from "../../constants/Theme";
 import { useTheme } from "../../hooks/useTheme";
@@ -10,6 +11,7 @@ import Card from "../../components/Card";
 import SessionTimes from "../../components/SessionTimes";
 import SprintBadge from "../../components/SprintBadge";
 import RetryButton from "../../components/RetryButton";
+import SelectorDropdown from "../../components/SelectorDropdown";
 import RefreshScrollView from "../../components/RefreshScrollView";
 import {
     formatLocalDate,
@@ -22,6 +24,7 @@ const CURRENT_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: CURRENT_YEAR - 1949 }, (_, i) =>
     String(CURRENT_YEAR - i),
 );
+const YEAR_OPTIONS = YEARS.map((year) => ({ value: year, label: year }));
 
 const formatDate = (dateStr) =>
     // Append midnight so the date is parsed in local time instead of UTC.
@@ -33,7 +36,22 @@ const formatDate = (dateStr) =>
 const Calendar = () => {
     const theme = useTheme();
     const [selectedYear, setSelectedYear] = useState(String(CURRENT_YEAR));
+    const [yearDropdownOpen, setYearDropdownOpen] = useState(false);
+    const [controlsHeight, setControlsHeight] = useState(64);
     const [refreshing, setRefreshing] = useState(false);
+
+    // Android back button closes the open dropdown instead of leaving the tab.
+    useEffect(() => {
+        if (!yearDropdownOpen) return;
+        const subscription = BackHandler.addEventListener(
+            "hardwareBackPress",
+            () => {
+                setYearDropdownOpen(false);
+                return true;
+            },
+        );
+        return () => subscription.remove();
+    }, [yearDropdownOpen]);
 
     const { races, loading, error, refetch } = useCalendar(selectedYear);
 
@@ -92,43 +110,37 @@ const Calendar = () => {
 
     return (
         <View style={[styles.screen, { backgroundColor: theme.background }]}>
-            <View style={[styles.yearBar, { borderBottomColor: theme.border }]}>
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.yearRow}
+            <View
+                style={styles.controls}
+                onLayout={(e) => setControlsHeight(e.nativeEvent.layout.height)}
+            >
+                <View
+                    style={[
+                        styles.yearBar,
+                        { borderBottomColor: theme.border },
+                    ]}
                 >
-                    {YEARS.map((year) => {
-                        const isActive = year === selectedYear;
-                        return (
-                            <Pressable
-                                key={year}
-                                onPress={() => handleYearChange(year)}
-                                style={[
-                                    styles.yearPill,
-                                    {
-                                        backgroundColor: isActive
-                                            ? Colors.primary
-                                            : theme.uiBackground,
-                                    },
-                                ]}
-                            >
-                                <AppText
-                                    style={[
-                                        styles.yearText,
-                                        {
-                                            color: isActive
-                                                ? "#FFFFFF"
-                                                : theme.text,
-                                        },
-                                    ]}
-                                >
-                                    {year}
-                                </AppText>
-                            </Pressable>
-                        );
-                    })}
-                </ScrollView>
+                    <Pressable
+                        style={[
+                            styles.dropdownButton,
+                            { backgroundColor: theme.uiBackground },
+                        ]}
+                        onPress={() => setYearDropdownOpen((open) => !open)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Select year, currently ${selectedYear}`}
+                    >
+                        <AppText style={styles.dropdownText}>
+                            {selectedYear}
+                        </AppText>
+                        <Ionicons
+                            name={
+                                yearDropdownOpen ? "chevron-up" : "chevron-down"
+                            }
+                            size={16}
+                            color={theme.iconColor}
+                        />
+                    </Pressable>
+                </View>
             </View>
 
             <RefreshScrollView
@@ -281,6 +293,28 @@ const Calendar = () => {
                         );
                     })}
             </RefreshScrollView>
+
+            {yearDropdownOpen && (
+                <Pressable
+                    style={styles.backdrop}
+                    onPress={() => setYearDropdownOpen(false)}
+                    accessibilityLabel="Dismiss"
+                />
+            )}
+            {yearDropdownOpen && (
+                <SelectorDropdown
+                    top={controlsHeight + Spacing.md}
+                    onClose={() => setYearDropdownOpen(false)}
+                    title="Select year"
+                    options={YEAR_OPTIONS}
+                    selectedValue={selectedYear}
+                    onSelect={(newYear) => {
+                        handleYearChange(newYear);
+                        setYearDropdownOpen(false);
+                    }}
+                    searchPlaceholder="Search years"
+                />
+            )}
         </View>
     );
 };
@@ -291,21 +325,37 @@ const styles = StyleSheet.create({
     screen: {
         flex: 1,
     },
+    // Above the dropdown backdrop so the year button stays tappable
+    // (pressing it again toggles the dropdown closed).
+    controls: {
+        zIndex: 3,
+        elevation: 3,
+    },
+    backdrop: {
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        zIndex: 2,
+        elevation: 2,
+        backgroundColor: "rgba(0, 0, 0, 0.35)",
+    },
     yearBar: {
         paddingVertical: Spacing.md,
+        paddingHorizontal: Spacing.ml,
         borderBottomWidth: 1,
     },
-    yearRow: {
-        gap: Spacing.sm,
-        paddingHorizontal: Spacing.ml,
+    dropdownButton: {
+        flexDirection: "row",
         alignItems: "center",
-    },
-    yearPill: {
+        justifyContent: "space-between",
+        width: 108,
         paddingHorizontal: Spacing.md,
         paddingVertical: Spacing.sm,
         borderRadius: 20,
     },
-    yearText: {
+    dropdownText: {
         fontWeight: "700",
         fontSize: 13,
     },
