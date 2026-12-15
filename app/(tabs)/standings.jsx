@@ -35,19 +35,41 @@ const Standings = () => {
     const loading = tab === "drivers" ? driverLoading : constructorLoading;
     const error = tab === "drivers" ? driverError : constructorError;
 
+    // Points can be fractional in half-points eras, so round away
+    // floating-point noise when formatting the gap to the leader.
+    const formatGap = (gap) => String(Math.round(gap * 10) / 10);
+    const gapToLeader = (list, pts) => {
+        const leaderPts = Number(list[0]?.pts);
+        const ownPts = Number(pts);
+        if (!Number.isFinite(leaderPts) || !Number.isFinite(ownPts))
+            return undefined;
+        const gap = leaderPts - ownPts;
+        if (gap === 0) return "Leader";
+        return gap > 0 ? `-${formatGap(gap)} pts` : undefined;
+    };
+
     const items =
         tab === "drivers"
             ? driverStandings.map((d) => ({
                   pos: d.pos,
                   driver: d.driver,
-                  subtext: d.constructor,
+                  subtext: [
+                      d.constructor,
+                      d.wins != null
+                          ? `${d.wins} win${d.wins === "1" ? "" : "s"}`
+                          : null,
+                  ]
+                      .filter(Boolean)
+                      .join(" · "),
                   rightText: `${d.pts} pts`,
+                  rightSubtext: gapToLeader(driverStandings, d.pts),
               }))
             : constructorStandings.map((c) => ({
                   pos: c.pos,
                   driver: c.team,
                   subtext: `${c.wins} wins`,
                   rightText: `${c.pts} pts`,
+                  rightSubtext: gapToLeader(constructorStandings, c.pts),
               }));
 
     return (

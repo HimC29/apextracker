@@ -33,6 +33,7 @@ export async function getDriverStandings() {
         pos: d.position,
         driver: `${d.Driver.givenName} ${d.Driver.familyName}`,
         constructor: d.Constructors[0]?.name,
+        wins: d.wins,
         pts: d.points,
     }));
 }
