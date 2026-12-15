@@ -28,16 +28,20 @@ function cacheKey(year, round, session) {
 // will simply be fetched on demand when actually selected.
 function prefetchOtherSessions(year, round, session) {
     if (round == null) return;
-    for (const other of SESSIONS) {
-        if (other === session) continue;
-        const key = cacheKey(year, round, other);
+    for (const otherSession of SESSIONS) {
+        if (otherSession === session) continue;
+        const key = cacheKey(year, round, otherSession);
         if (key in resultsCache) continue;
-        fetchSession(year, round, other)
+        fetchSession(year, round, otherSession)
             .then((result) => {
                 resultsCache[key] = result;
             })
             .catch(() => {});
     }
+}
+
+function schedulePrefetch(year, round, session) {
+    setTimeout(() => prefetchOtherSessions(year, round, session), 0);
 }
 
 export function useSessionResults(year, round, session) {
@@ -48,12 +52,12 @@ export function useSessionResults(year, round, session) {
         loading: round != null && !(key in resultsCache),
         error: null,
     }));
-    const requestId = useRef(0);
+    const requestIdRef = useRef(0);
 
     const fetchResults = useCallback(
         async (forceRefresh = false) => {
             // Invalidate any in-flight request so an older selection cannot resolve over this one.
-            const id = ++requestId.current;
+            const requestId = ++requestIdRef.current;
 
             if (round == null) {
                 setState({ key, data: null, loading: false, error: null });
@@ -68,10 +72,7 @@ export function useSessionResults(year, round, session) {
                     loading: false,
                     error: null,
                 });
-                setTimeout(
-                    () => prefetchOtherSessions(year, round, session),
-                    0,
-                );
+                schedulePrefetch(year, round, session);
                 return;
             }
 
@@ -80,7 +81,7 @@ export function useSessionResults(year, round, session) {
             try {
                 const result = await fetchSession(year, round, session);
                 resultsCache[key] = result;
-                if (id === requestId.current) {
+                if (requestId === requestIdRef.current) {
                     setState({
                         key,
                         data: result,
@@ -88,13 +89,15 @@ export function useSessionResults(year, round, session) {
                         error: null,
                     });
                 }
-                setTimeout(
-                    () => prefetchOtherSessions(year, round, session),
-                    0,
-                );
-            } catch (err) {
-                if (id === requestId.current) {
-                    setState({ key, data: null, loading: false, error: err });
+                schedulePrefetch(year, round, session);
+            } catch (error) {
+                if (requestId === requestIdRef.current) {
+                    setState({
+                        key,
+                        data: null,
+                        loading: false,
+                        error,
+                    });
                 }
             }
         },

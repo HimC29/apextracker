@@ -13,12 +13,12 @@ export function useCalendar(year) {
         loading: !calendarCache[year],
         error: null,
     }));
-    const requestId = useRef(0);
+    const requestIdRef = useRef(0);
 
     const fetchCalendar = useCallback(
         async (forceRefresh = false) => {
             // Invalidate any in-flight request so an older year cannot resolve over this one.
-            const id = ++requestId.current;
+            const requestId = ++requestIdRef.current;
 
             // Serve from cache unless the caller explicitly asks for a refresh.
             if (!forceRefresh && calendarCache[year]) {
@@ -37,7 +37,7 @@ export function useCalendar(year) {
             try {
                 const result = await getSeasonCalendar(year);
                 calendarCache[year] = result;
-                if (id === requestId.current) {
+                if (requestId === requestIdRef.current) {
                     setState({
                         year,
                         races: result,
@@ -45,9 +45,14 @@ export function useCalendar(year) {
                         error: null,
                     });
                 }
-            } catch (err) {
-                if (id === requestId.current) {
-                    setState({ year, races: [], loading: false, error: err });
+            } catch (error) {
+                if (requestId === requestIdRef.current) {
+                    setState({
+                        year,
+                        races: [],
+                        loading: false,
+                        error,
+                    });
                 }
             }
         },

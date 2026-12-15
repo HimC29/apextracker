@@ -11,6 +11,10 @@ async function request(path) {
     return json.MRData;
 }
 
+function formatDriverName(driver) {
+    return `${driver.givenName} ${driver.familyName}`;
+}
+
 export async function getNextRace() {
     const data = await request(`/current/next.json`);
     const race = data.RaceTable.Races[0];
@@ -29,12 +33,12 @@ export async function getDriverStandings() {
     const lists = data?.StandingsTable?.StandingsLists ?? [];
     if (!lists.length) return [];
     const list = lists[0].DriverStandings;
-    return list.map((d) => ({
-        pos: d.position,
-        driver: `${d.Driver.givenName} ${d.Driver.familyName}`,
-        constructor: d.Constructors[0]?.name,
-        wins: d.wins,
-        pts: d.points,
+    return list.map((driverStanding) => ({
+        pos: driverStanding.position,
+        driver: formatDriverName(driverStanding.Driver),
+        constructor: driverStanding.Constructors[0]?.name,
+        wins: driverStanding.wins,
+        pts: driverStanding.points,
     }));
 }
 
@@ -43,25 +47,32 @@ export async function getConstructorStandings() {
     const lists = data?.StandingsTable?.StandingsLists ?? [];
     if (!lists.length) return [];
     const list = lists[0].ConstructorStandings;
-    return list.map((c) => ({
-        pos: c.position,
-        team: c.Constructor.name,
-        wins: c.wins,
-        pts: c.points,
+    return list.map((constructorStanding) => ({
+        pos: constructorStanding.position,
+        team: constructorStanding.Constructor.name,
+        wins: constructorStanding.wins,
+        pts: constructorStanding.points,
     }));
+}
+
+// Race fields shared by the full classification and qualifying shapes.
+function toRaceSummary(race) {
+    return {
+        raceName: race.raceName,
+        round: race.round,
+        date: race.date,
+        circuit: race.Circuit.circuitName,
+    };
 }
 
 // Shared classification mapping used by the last-race, per-year/round
 // race, and sprint endpoints, which return identical result shapes.
 function mapRaceResults(race, results = race.Results) {
     return {
-        raceName: race.raceName,
-        round: race.round,
-        date: race.date,
-        circuit: race.Circuit.circuitName,
-        results: results.map((r) => {
-            const grid = Number(r.grid);
-            const position = Number(r.position);
+        ...toRaceSummary(race),
+        results: results.map((result) => {
+            const grid = Number(result.grid);
+            const position = Number(result.position);
             // Show only the places gained/lost, not the grid slot itself.
             // A grid of 0 means a pit-lane start, and 0 gained/lost shows no arrow.
             const gained =
@@ -72,30 +83,31 @@ function mapRaceResults(race, results = race.Results) {
             // (the first result), so show how many laps down they are.
             // Retirements also have fewer laps but must not show this.
             const winnerLaps = Number(results[0]?.laps);
-            const lapsCompleted = Number(r.laps);
+            const lapsCompleted = Number(result.laps);
             const lapsDown =
-                r.status === "Lapped" &&
+                result.status === "Lapped" &&
                 Number.isFinite(winnerLaps) &&
                 Number.isFinite(lapsCompleted)
                     ? winnerLaps - lapsCompleted
                     : null;
             return {
-                pos: r.position,
-                driver: `${r.Driver.givenName} ${r.Driver.familyName}`,
-                constructor: r.Constructor.name,
+                pos: result.position,
+                driver: formatDriverName(result.Driver),
+                constructor: result.Constructor.name,
                 // Lapped finishers show laps down; other non-finishers have
                 // no lap time, so fall back to their status string.
                 time:
                     lapsDown != null && lapsDown > 0
                         ? `+${lapsDown} LAP${lapsDown === 1 ? "" : "S"}`
-                        : r.status === "Finished" && r.Time
-                          ? r.Time.time
-                          : r.status,
-                points: r.points,
+                        : result.status === "Finished" && result.Time
+                          ? result.Time.time
+                          : result.status,
+                points: result.points,
                 positionsGained: gained !== 0 ? gained : null,
-                hasFastestLap: r.FastestLap?.rank === "1",
+                hasFastestLap: result.FastestLap?.rank === "1",
                 // Anything not a classified finisher (Finished/Lapped) counts as retired.
-                retired: r.status !== "Finished" && r.status !== "Lapped",
+                retired:
+                    result.status !== "Finished" && result.status !== "Lapped",
             };
         }),
     };
@@ -136,15 +148,12 @@ export async function getQualifyingResults(year, round) {
     if (!race || !race.QualifyingResults) return null;
 
     return {
-        raceName: race.raceName,
-        round: race.round,
-        date: race.date,
-        circuit: race.Circuit.circuitName,
-        results: race.QualifyingResults.map((r) => ({
-            pos: r.position,
-            driver: `${r.Driver.givenName} ${r.Driver.familyName}`,
-            constructor: r.Constructor.name,
-            time: r.Q3 || r.Q2 || r.Q1 || "No time",
+        ...toRaceSummary(race),
+        results: race.QualifyingResults.map((result) => ({
+            pos: result.position,
+            driver: formatDriverName(result.Driver),
+            constructor: result.Constructor.name,
+            time: result.Q3 || result.Q2 || result.Q1 || "No time",
         })),
     };
 }
@@ -173,21 +182,24 @@ export async function getSeasonCalendar(year = "current") {
     const races = data.RaceTable.Races;
     const trustTimes = year === "current" || Number(year) >= MIN_TIME_YEAR;
 
-    return races.map((r) => ({
-        round: r.round,
-        raceName: r.raceName,
-        circuit: r.Circuit.circuitName,
-        locality: r.Circuit.Location.locality,
-        country: r.Circuit.Location.country,
-        date: r.date,
-        startsAt: trustTimes ? toUtcIso(r.date, r.time) : null,
+    return races.map((race) => ({
+        round: race.round,
+        raceName: race.raceName,
+        circuit: race.Circuit.circuitName,
+        locality: race.Circuit.Location.locality,
+        country: race.Circuit.Location.country,
+        date: race.date,
+        startsAt: trustTimes ? toUtcIso(race.date, race.time) : null,
         sessions: trustTimes
-            ? SESSIONS.filter(([key]) => r[key])
-                  .map(([key, name]) => ({
+            ? SESSIONS.filter(([sessionKey]) => race[sessionKey])
+                  .map(([sessionKey, name]) => ({
                       name,
-                      startsAt: toUtcIso(r[key].date, r[key].time),
+                      startsAt: toUtcIso(
+                          race[sessionKey].date,
+                          race[sessionKey].time,
+                      ),
                   }))
-                  .filter((s) => s.startsAt)
+                  .filter((session) => session.startsAt)
                   .sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))
             : [],
     }));
