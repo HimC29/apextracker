@@ -50,12 +50,9 @@ export async function getConstructorStandings() {
     }));
 }
 
-export async function getLastRaceResults() {
-    const data = await request("/current/last/results.json");
-    const race = data.RaceTable.Races[0];
-
-    if (!race) return null;
-
+// Shared race/classification mapping used by both the last-race and
+// per-year/round results endpoints, which return identical shapes.
+function mapRaceResults(race) {
     return {
         raceName: race.raceName,
         round: race.round,
@@ -72,26 +69,22 @@ export async function getLastRaceResults() {
     };
 }
 
+export async function getLastRaceResults() {
+    const data = await request("/current/last/results.json");
+    const race = data.RaceTable.Races[0];
+
+    if (!race) return null;
+
+    return mapRaceResults(race);
+}
+
 export async function getRaceResults(year, round) {
     const data = await request(`/${year}/${round}/results.json`);
     const race = data.RaceTable.Races[0];
 
     if (!race) return null;
 
-    return {
-        raceName: race.raceName,
-        round: race.round,
-        date: race.date,
-        circuit: race.Circuit.circuitName,
-        results: race.Results.map((r) => ({
-            pos: r.position,
-            driver: `${r.Driver.givenName} ${r.Driver.familyName}`,
-            constructor: r.Constructor.name,
-            // Non-finishers have no lap time, so fall back to their status string.
-            time: r.status === "Finished" && r.Time ? r.Time.time : r.status,
-            points: r.points,
-        })),
-    };
+    return mapRaceResults(race);
 }
 
 export async function getQualifyingResults(year, round) {

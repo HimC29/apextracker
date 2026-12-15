@@ -1,10 +1,13 @@
 // Horizontal row of pill buttons used for season and race selection.
+import { memo } from "react";
 import { StyleSheet, ScrollView, Pressable } from "react-native";
 import { Spacing, Colors } from "../constants/Theme";
 import { useTheme } from "../hooks/useTheme";
 import AppText from "./AppText";
 
-export default function PillRow({ options, value, onChange, compact = false }) {
+// Memoized: rows render many pills (e.g. every season year), so skip
+// re-rendering them when parent state changes that don't affect the row.
+function PillRow({ options, value, onChange, compact = false }) {
     const theme = useTheme();
 
     return (
@@ -50,6 +53,8 @@ export default function PillRow({ options, value, onChange, compact = false }) {
         </ScrollView>
     );
 }
+
+export default memo(PillRow);
 
 const styles = StyleSheet.create({
     row: {

@@ -1,11 +1,13 @@
 // Generic leaderboard list rendered inside a Card, with optional subtext and right-aligned values.
+import { memo } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTheme } from "../hooks/useTheme";
 import { Spacing } from "../constants/Theme";
 import AppText from "./AppText";
 import Card from "./Card";
 
-const Leaderboard = ({ label, items = [], compact = false }) => {
+// Memoized on export: callers pass memoized items, so identical props can skip re-rendering every row.
+function Leaderboard({ label, items = [], compact = false }) {
     const theme = useTheme();
 
     return (
@@ -66,9 +68,9 @@ const Leaderboard = ({ label, items = [], compact = false }) => {
             ))}
         </Card>
     );
-};
+}
 
-export default Leaderboard;
+export default memo(Leaderboard);
 
 const styles = StyleSheet.create({
     row: {

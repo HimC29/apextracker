@@ -1,5 +1,5 @@
 // History tab: browse finished races by season and view race or qualifying results.
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { Spacing } from "../../constants/Theme";
@@ -40,12 +40,17 @@ const History = () => {
         races,
         loading: calendarLoading,
         error: calendarError,
+        refetch: refetchCalendar,
     } = useCalendar(year);
 
     // Hide stale races from the previous year while a newly selected year loads.
-    const finishedRaces = calendarLoading
-        ? []
-        : races.filter((race) => race.date < localDateString());
+    const finishedRaces = useMemo(
+        () =>
+            calendarLoading
+                ? []
+                : races.filter((race) => race.date < localDateString()),
+        [calendarLoading, races],
+    );
     // Before the first race of the season there is nothing to show for the
     // current year, so default to the previous (completed) season. Adjusting
     // state during render (rather than in an effect) lets React re-render
@@ -78,55 +83,76 @@ const History = () => {
     const loading = calendarLoading || resultsLoading;
     const error = calendarError || resultsError;
 
-    const scrollToTop = () => {
+    const scrollToTop = useCallback(() => {
         scrollRef.current?.scrollTo({ y: 0, animated: false });
-    };
+    }, []);
 
-    const handleYearChange = (newYear) => {
-        setYearManuallySelected(true);
-        setYear(newYear);
-        setRound(null);
-        scrollToTop();
-    };
+    const handleYearChange = useCallback(
+        (newYear) => {
+            setYearManuallySelected(true);
+            setYear(newYear);
+            setRound(null);
+            scrollToTop();
+        },
+        [scrollToTop],
+    );
 
-    const handleRaceChange = (newRound) => {
-        setRound(newRound);
-        scrollToTop();
-    };
+    const handleRaceChange = useCallback(
+        (newRound) => {
+            setRound(newRound);
+            scrollToTop();
+        },
+        [scrollToTop],
+    );
 
-    const handleSessionChange = (newSession) => {
-        setSession(newSession);
-        scrollToTop();
-    };
+    const handleSessionChange = useCallback(
+        (newSession) => {
+            setSession(newSession);
+            scrollToTop();
+        },
+        [scrollToTop],
+    );
 
     const handleRefresh = useCallback(async () => {
         setRefreshing(true);
-        await refetch();
-        setRefreshing(false);
-    }, [refetch]);
+        try {
+            // Refresh the calendar too, so races finished since the season
+            // was cached appear in the race picker.
+            await Promise.all([refetchCalendar(), refetch()]);
+        } finally {
+            setRefreshing(false);
+        }
+    }, [refetch, refetchCalendar]);
 
-    const raceOptions = finishedRaces.map((race) => ({
-        value: race.round,
-        label: race.raceName.replace(" Grand Prix", ""),
-    }));
+    const raceOptions = useMemo(
+        () =>
+            finishedRaces.map((race) => ({
+                value: race.round,
+                label: race.raceName.replace(" Grand Prix", ""),
+            })),
+        [finishedRaces],
+    );
 
-    const items =
-        data?.results?.map((result) =>
-            session === "race"
-                ? {
-                      pos: result.pos,
-                      driver: result.driver,
-                      subtext: result.constructor,
-                      rightText: `${result.points} pts`,
-                      rightSubtext: result.time,
-                  }
-                : {
-                      pos: result.pos,
-                      driver: result.driver,
-                      subtext: result.constructor,
-                      rightText: result.time,
-                  },
-        ) ?? [];
+    const items = useMemo(
+        () =>
+            data?.results?.map((result) =>
+                session === "race"
+                    ? {
+                          pos: result.pos,
+                          driver: result.driver,
+                          subtext: result.constructor,
+                          rightText: `${result.points} pts`,
+                          rightSubtext: result.time,
+                      }
+                    : {
+                          pos: result.pos,
+                          driver: result.driver,
+                          subtext: result.constructor,
+                          rightText: result.time,
+                      },
+            ) ?? [],
+        [data, session],
+    );
 
     const noResults = !data || !data.results || data.results.length === 0;
 
