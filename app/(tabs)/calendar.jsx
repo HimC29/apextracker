@@ -249,7 +249,7 @@ const Calendar = () => {
                                     </AppText>
                                     <AppText
                                         style={[
-                                            styles.circuit,
+                                            styles.location,
                                             { color: theme.iconColor },
                                         ]}
                                     >
@@ -337,7 +337,15 @@ const styles = StyleSheet.create({
     },
     circuit: {
         fontSize: 13,
+        lineHeight: 16,
         marginTop: 4,
+    },
+    // Location sits tighter under the circuit name than the circuit
+    // sits under the race title above it.
+    location: {
+        fontSize: 13,
+        lineHeight: 16,
+        marginTop: 0,
     },
     date: {
         fontSize: 13,
