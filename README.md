@@ -26,7 +26,7 @@ This is a sideloaded preview build, not a Play Store release — yet. An interne
 - **Latest** — the full classification from the most recent race: constructor, positions gained/lost, a fastest-lap marker, finishing time or laps down, and points. Retired drivers are greyed out.
 - **Standings** — full Driver and Constructor championship standings, switchable with one tap.
 - **Calendar** — any season from 1950 to today, with the next race highlighted and auto-scrolled into view (current season). Expand a race to see session times in your local timezone (2007 onward).
-- **History** — browse finished races by season and view race classifications (positions gained/lost, fastest-lap marker, laps down for lapped finishers, retired drivers greyed out) or qualifying times (best of Q1–Q3). Results are cached per season/round/session, so revisiting a race or toggling Race/Qualifying is instant. Before the first race of a season, it defaults to last season.
+- **History** — browse finished races by season using searchable dropdown selectors for year and Grand Prix, and view race, sprint (sprint weekends only), or qualifying results (best of Q1–Q3). Race/sprint classifications show positions gained/lost, a fastest-lap marker, laps down for lapped finishers, and retired drivers greyed out. Results are cached per season/round/session, so revisiting a race or toggling sessions is instant. Before the first race of a season, it defaults to last season.
 
 The app follows your phone's light/dark setting, and every screen supports pull-to-refresh.
 
@@ -36,13 +36,13 @@ The app follows your phone's light/dark setting, and every screen supports pull-
 - **Data:** `F1Context` + hooks (`useFetch`, `useCalendar`, `useSessionResults` with in-memory per-session result caching) over a small Jolpica (Ergast-compatible) API client in `services/f1Api.js`
 - **Theming:** centralized light/dark palettes in `constants/Theme.js`, applied via `useTheme`
 
-| Folder                | What's in it                                                      |
-| --------------------- | ----------------------------------------------------------------- |
-| `app/`                | Screens, layouts, and the tab navigation                          |
-| `components/`         | Shared UI: cards, leaderboards, pill rows, toggles, session times |
-| `hooks/` + `context/` | Data fetching, season caching, theme, and global F1 state         |
-| `services/`           | The Jolpica API client and response mapping                       |
-| `constants/`          | Color palettes and spacing tokens                                 |
+| Folder                | What's in it                                                                                                     |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `app/`                | Screens, layouts, and the tab navigation                                                                         |
+| `components/`         | Shared UI: cards, leaderboards, pill rows, dropdown selectors, toggles, session times, sprint/fastest-lap badges |
+| `hooks/` + `context/` | Data fetching, season caching, theme, and global F1 state                                                        |
+| `services/`           | The Jolpica API client and response mapping                                                                      |
+| `constants/`          | Color palettes and spacing tokens                                                                                |
 
 ## Run locally
 
@@ -69,6 +69,14 @@ npx eas-cli@latest build --platform android --profile preview
 `preview` produces an installable APK; `production` produces store-ready builds and auto-increments the build number. A build typically takes around 15 minutes (queue plus compile) — that's normal.
 
 ## Changelog
+
+### v1.2.0
+
+History dropdown selectors and Sprint results.
+
+- Year and Grand Prix selection replaced the scrolling pill rows with searchable anchored dropdowns below the toolbar — the selected item opens centred in the list, races show round and date (and are findable by circuit/location), pressing the same button again closes the panel and pressing the other switches to it
+- Sprint results added as a third session in History for sprint weekends, marked with the `SPRINT` badge in the GP dropdown; the Sprint option is hidden for races without a sprint
+- Sprint classifications get the same positions gained/lost, fastest-lap marker, laps-down, and greyed-out retiree treatments as race results
 
 ### v1.1.0
 
