@@ -1,26 +1,28 @@
 // History tab: browse finished races by season and view race or qualifying results.
-import { useCallback, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useCallback, useRef, useState } from "react";
+import { StyleSheet, View } from "react-native";
 
-import { Spacing } from '../../constants/Theme';
-import { useTheme } from '../../hooks/useTheme';
-import { useCalendar } from '../../hooks/useCalendar';
-import { useSessionResults } from '../../hooks/useSessionResults';
-import AppText from '../../components/AppText';
-import Leaderboard from '../../components/Leaderboard';
-import PillRow from '../../components/PillRow';
-import RefreshScrollView from '../../components/RefreshScrollView';
-import SegmentedToggle from '../../components/SegmentedToggle';
-import { localDateString } from '../../utils/time';
+import { Spacing } from "../../constants/Theme";
+import { useTheme } from "../../hooks/useTheme";
+import { useCalendar } from "../../hooks/useCalendar";
+import { useSessionResults } from "../../hooks/useSessionResults";
+import AppText from "../../components/AppText";
+import Leaderboard from "../../components/Leaderboard";
+import PillRow from "../../components/PillRow";
+import RefreshScrollView from "../../components/RefreshScrollView";
+import SegmentedToggle from "../../components/SegmentedToggle";
+import { localDateString } from "../../utils/time";
 
 const CURRENT_YEAR = new Date().getFullYear();
 // The first world championship was 1950, so 1949 is the exclusive lower bound.
-const YEARS = Array.from({ length: CURRENT_YEAR - 1949 }, (_, i) => String(CURRENT_YEAR - i));
+const YEARS = Array.from({ length: CURRENT_YEAR - 1949 }, (_, i) =>
+    String(CURRENT_YEAR - i),
+);
 const YEAR_OPTIONS = YEARS.map((year) => ({ value: year, label: year }));
 
 const SESSION_OPTIONS = [
-    { label: 'Race', value: 'race' },
-    { label: 'Qualifying', value: 'quali' },
+    { label: "Race", value: "race" },
+    { label: "Qualifying", value: "quali" },
 ];
 
 const History = () => {
@@ -30,11 +32,15 @@ const History = () => {
     // early-season fallback below never fights their choice.
     const [yearManuallySelected, setYearManuallySelected] = useState(false);
     const [round, setRound] = useState(null);
-    const [session, setSession] = useState('race');
+    const [session, setSession] = useState("race");
     const [refreshing, setRefreshing] = useState(false);
     const scrollRef = useRef(null);
 
-    const { races, loading: calendarLoading, error: calendarError } = useCalendar(year);
+    const {
+        races,
+        loading: calendarLoading,
+        error: calendarError,
+    } = useCalendar(year);
 
     // Hide stale races from the previous year while a newly selected year loads.
     const finishedRaces = calendarLoading
@@ -56,7 +62,8 @@ const History = () => {
     }
 
     // Ignore a selected round from another year if it is not in this year's finished list.
-    const roundInYear = round != null && finishedRaces.some((race) => race.round === round);
+    const roundInYear =
+        round != null && finishedRaces.some((race) => race.round === round);
     const effectiveRound = roundInYear
         ? round
         : (finishedRaces[finishedRaces.length - 1]?.round ?? null);
@@ -100,12 +107,12 @@ const History = () => {
 
     const raceOptions = finishedRaces.map((race) => ({
         value: race.round,
-        label: race.raceName.replace(' Grand Prix', ''),
+        label: race.raceName.replace(" Grand Prix", ""),
     }));
 
     const items =
         data?.results?.map((result) =>
-            session === 'race'
+            session === "race"
                 ? {
                       pos: result.pos,
                       driver: result.driver,
@@ -118,7 +125,7 @@ const History = () => {
                       driver: result.driver,
                       subtext: result.constructor,
                       rightText: result.time,
-                  }
+                  },
         ) ?? [];
 
     const noResults = !data || !data.results || data.results.length === 0;
@@ -145,7 +152,9 @@ const History = () => {
                 </View>
             )}
 
-            <View style={[styles.toggleBar, { borderBottomColor: theme.border }]}>
+            <View
+                style={[styles.toggleBar, { borderBottomColor: theme.border }]}
+            >
                 <SegmentedToggle
                     value={session}
                     onChange={handleSessionChange}
@@ -167,14 +176,22 @@ const History = () => {
                     <AppText>No finished races for {year}</AppText>
                 )}
 
-                {!loading && !error && finishedRaces.length > 0 && noResults && (
-                    <AppText>
-                        No {session === 'race' ? 'race' : 'qualifying'} data for this race.
-                    </AppText>
-                )}
+                {!loading &&
+                    !error &&
+                    finishedRaces.length > 0 &&
+                    noResults && (
+                        <AppText>
+                            No {session === "race" ? "race" : "qualifying"} data
+                            for this race.
+                        </AppText>
+                    )}
 
                 {!loading && !error && !noResults && (
-                    <Leaderboard label={`${data.raceName} ${year}`} items={items} compact />
+                    <Leaderboard
+                        label={`${data.raceName} ${year}`}
+                        items={items}
+                        compact
+                    />
                 )}
             </RefreshScrollView>
         </View>

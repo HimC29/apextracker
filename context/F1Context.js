@@ -25,7 +25,12 @@ export function F1Provider({ children }) {
             constructorStandings.refetch(),
         ]);
         setRefreshing(false);
-    }, [nextRace.refetch, lastRace.refetch, driverStandings.refetch, constructorStandings.refetch]); // eslint-disable-line react-hooks/exhaustive-deps -- refetch callbacks are stable; depending on the whole objects would recreate refreshAll on every render
+    }, [
+        nextRace.refetch,
+        lastRace.refetch,
+        driverStandings.refetch,
+        constructorStandings.refetch,
+    ]); // eslint-disable-line react-hooks/exhaustive-deps -- refetch callbacks are stable; depending on the whole objects would recreate refreshAll on every render
 
     return (
         <F1Context.Provider

@@ -4,12 +4,27 @@ import { StyleSheet, View, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Spacing } from "../constants/Theme";
 import { useTheme } from "../hooks/useTheme";
-import { formatLocalDayLong, formatLocalTime, getTimezoneLabel, localDateString } from "../utils/time";
+import {
+    formatLocalDayLong,
+    formatLocalTime,
+    getTimezoneLabel,
+    localDateString,
+} from "../utils/time";
 import AppText from "./AppText";
 
-const EMPHASIZED_SESSIONS = new Set(["Qualifying", "Sprint", "Sprint Qualifying", "Race"]);
+const EMPHASIZED_SESSIONS = new Set([
+    "Qualifying",
+    "Sprint",
+    "Sprint Qualifying",
+    "Race",
+]);
 
-export default function SessionTimes({ sessions, raceStartsAt, dimPast = false, onToggle }) {
+export default function SessionTimes({
+    sessions,
+    raceStartsAt,
+    dimPast = false,
+    onToggle,
+}) {
     const theme = useTheme();
     const [open, setOpen] = useState(false);
     const timezoneLabel = getTimezoneLabel();
@@ -42,7 +57,9 @@ export default function SessionTimes({ sessions, raceStartsAt, dimPast = false, 
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 style={styles.header}
             >
-                <AppText style={[styles.headerText, { color: theme.iconColor }]}>
+                <AppText
+                    style={[styles.headerText, { color: theme.iconColor }]}
+                >
                     Session times
                 </AppText>
                 <Ionicons
@@ -67,22 +84,39 @@ export default function SessionTimes({ sessions, raceStartsAt, dimPast = false, 
                             </AppText>
                             {day.sessions.map((session) => {
                                 const start = new Date(session.startsAt);
-                                const isEmphasized = EMPHASIZED_SESSIONS.has(session.name);
+                                const isEmphasized = EMPHASIZED_SESSIONS.has(
+                                    session.name,
+                                );
                                 const isPast = dimPast && start < new Date();
                                 return (
-                                    <View key={session.name} style={[styles.row, isPast && styles.past]}>
+                                    <View
+                                        key={session.name}
+                                        style={[
+                                            styles.row,
+                                            isPast && styles.past,
+                                        ]}
+                                    >
                                         <AppText
                                             style={[
                                                 styles.name,
                                                 {
-                                                    color: isEmphasized ? theme.title : theme.text,
-                                                    fontWeight: isEmphasized ? "700" : "400",
+                                                    color: isEmphasized
+                                                        ? theme.title
+                                                        : theme.text,
+                                                    fontWeight: isEmphasized
+                                                        ? "700"
+                                                        : "400",
                                                 },
                                             ]}
                                         >
                                             {session.name}
                                         </AppText>
-                                        <AppText style={[styles.time, { color: theme.text }]}>
+                                        <AppText
+                                            style={[
+                                                styles.time,
+                                                { color: theme.text },
+                                            ]}
+                                        >
                                             {formatLocalTime(start)}
                                         </AppText>
                                     </View>
@@ -90,7 +124,9 @@ export default function SessionTimes({ sessions, raceStartsAt, dimPast = false, 
                             })}
                         </View>
                     ))}
-                    <AppText style={[styles.footer, { color: theme.iconColor }]}>
+                    <AppText
+                        style={[styles.footer, { color: theme.iconColor }]}
+                    >
                         {timezoneLabel
                             ? `Times shown in your local time (${timezoneLabel})`
                             : "Times shown in your local time"}

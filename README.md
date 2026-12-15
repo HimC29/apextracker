@@ -36,13 +36,13 @@ The app follows your phone's light/dark setting, and every screen supports pull-
 - **Data:** `F1Context` + hooks (`useFetch`, `useCalendar`, `useSessionResults`) over a small Jolpica (Ergast-compatible) API client in `services/f1Api.js`
 - **Theming:** centralized light/dark palettes in `constants/Theme.js`, applied via `useTheme`
 
-| Folder | What's in it |
-| --- | --- |
-| `app/` | Screens, layouts, and the tab navigation |
-| `components/` | Shared UI: cards, leaderboards, pill rows, toggles, session times |
-| `hooks/` + `context/` | Data fetching, season caching, theme, and global F1 state |
-| `services/` | The Jolpica API client and response mapping |
-| `constants/` | Color palettes and spacing tokens |
+| Folder                | What's in it                                                      |
+| --------------------- | ----------------------------------------------------------------- |
+| `app/`                | Screens, layouts, and the tab navigation                          |
+| `components/`         | Shared UI: cards, leaderboards, pill rows, toggles, session times |
+| `hooks/` + `context/` | Data fetching, season caching, theme, and global F1 state         |
+| `services/`           | The Jolpica API client and response mapping                       |
+| `constants/`          | Color palettes and spacing tokens                                 |
 
 ## Run locally
 

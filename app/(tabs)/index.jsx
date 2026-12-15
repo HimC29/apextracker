@@ -1,18 +1,25 @@
 // Home tab: shows the next race, previews of the last race and standings, and app credits.
-import { StyleSheet, View, Image, Pressable, Linking, useWindowDimensions } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import {
+    StyleSheet,
+    View,
+    Image,
+    Pressable,
+    Linking,
+    useWindowDimensions,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
 
-import { useTheme } from '../../hooks/useTheme';
-import { Spacing, Colors } from '../../constants/Theme';
-import AppText from '../../components/AppText';
-import Card from '../../components/Card';
-import LeaderboardCard from '../../components/LeaderboardCard';
+import { useTheme } from "../../hooks/useTheme";
+import { Spacing, Colors } from "../../constants/Theme";
+import AppText from "../../components/AppText";
+import Card from "../../components/Card";
+import LeaderboardCard from "../../components/LeaderboardCard";
 
-import { useNextRace } from '../../hooks/useNextRace';
-import { useLastRace } from '../../hooks/useLastRace';
-import { useDriverStandings } from '../../hooks/useDriverStandings';
-import RefreshScrollView from '../../components/RefreshScrollView';
+import { useNextRace } from "../../hooks/useNextRace";
+import { useLastRace } from "../../hooks/useLastRace";
+import { useDriverStandings } from "../../hooks/useDriverStandings";
+import RefreshScrollView from "../../components/RefreshScrollView";
 
 const Index = () => {
     const theme = useTheme();
@@ -23,7 +30,11 @@ const Index = () => {
 
     const { nextRace, loading: nextLoading, error: nextError } = useNextRace();
     const { lastRace, loading: lastLoading, error: lastError } = useLastRace();
-    const { standings, loading: standingsLoading, error: standingsError } = useDriverStandings();
+    const {
+        standings,
+        loading: standingsLoading,
+        error: standingsError,
+    } = useDriverStandings();
 
     return (
         <SafeAreaView
@@ -31,26 +42,52 @@ const Index = () => {
             edges={["top"]}
         >
             {/* Header stays dark in both themes for brand consistency. */}
-            <View style={[styles.header, { backgroundColor: Colors.dark.uiBackground }]}>
-                <Image source={require("../../assets/logo.png")} style={styles.logo} />
+            <View
+                style={[
+                    styles.header,
+                    { backgroundColor: Colors.dark.uiBackground },
+                ]}
+            >
+                <Image
+                    source={require("../../assets/logo.png")}
+                    style={styles.logo}
+                />
                 <View style={styles.textContainer}>
-                    <AppText title style={{ color: Colors.dark.title }}>ApexTracker</AppText>
-                    <AppText style={[styles.slogan, { color: Colors.dark.text }]}>Your F1 data hub</AppText>
+                    <AppText title style={{ color: Colors.dark.title }}>
+                        ApexTracker
+                    </AppText>
+                    <AppText
+                        style={[styles.slogan, { color: Colors.dark.text }]}
+                    >
+                        Your F1 data hub
+                    </AppText>
                 </View>
             </View>
 
             <RefreshScrollView>
-                <Card label="Next Race" onPress={() => router.push('/calendar')} style={styles.card}>
+                <Card
+                    label="Next Race"
+                    onPress={() => router.push("/calendar")}
+                    style={styles.card}
+                >
                     {nextLoading && <AppText>Loading...</AppText>}
-                    {nextError && <AppText>Couldn’t load the next race</AppText>}
+                    {nextError && (
+                        <AppText>Couldn’t load the next race</AppText>
+                    )}
                     {!nextLoading && !nextError && !nextRace && (
-                        <AppText>Off season - Next calendar coming soon!</AppText>
+                        <AppText>
+                            Off season - Next calendar coming soon!
+                        </AppText>
                     )}
                     {nextRace && (
                         <>
                             {/* Title variant defaults to 24px; shrink it to fit this compact card. */}
-                            <AppText title style={{ fontSize: 14 }}>{nextRace.raceName}</AppText>
-                            <AppText>Round {nextRace.round} - {nextRace.date}</AppText>
+                            <AppText title style={{ fontSize: 14 }}>
+                                {nextRace.raceName}
+                            </AppText>
+                            <AppText>
+                                Round {nextRace.round} - {nextRace.date}
+                            </AppText>
                         </>
                     )}
                 </Card>
@@ -67,36 +104,56 @@ const Index = () => {
                         errorMessage="Couldn’t load the last race"
                         theme={theme}
                         style={[styles.card, isTablet && styles.rowCard]}
-                        onPress={() => router.push('/latest')}
+                        onPress={() => router.push("/latest")}
                     />
 
                     <LeaderboardCard
                         label="Championship"
-                        items={standings.map((d) => ({ ...d, rightText: `${d.pts} pts` }))}
+                        items={standings.map((d) => ({
+                            ...d,
+                            rightText: `${d.pts} pts`,
+                        }))}
                         loading={standingsLoading}
                         error={standingsError}
                         errorMessage="Couldn’t load standings"
                         theme={theme}
                         style={[styles.card, isTablet && styles.rowCard]}
-                        onPress={() => router.push('/standings')}
+                        onPress={() => router.push("/standings")}
                     />
                 </View>
 
                 <View style={styles.footer}>
                     <View style={styles.footerRow}>
-                        <Pressable onPress={() => Linking.openURL("https://github.com/HimC29")}>
-                            <AppText style={[styles.footerText, {
-                                    color: theme.link,
-                                    textDecorationLine: "underline",
-                                }]}>
+                        <Pressable
+                            onPress={() =>
+                                Linking.openURL("https://github.com/HimC29")
+                            }
+                        >
+                            <AppText
+                                style={[
+                                    styles.footerText,
+                                    {
+                                        color: theme.link,
+                                        textDecorationLine: "underline",
+                                    },
+                                ]}
+                            >
                                 @HimC29
                             </AppText>
                         </Pressable>
-                        <AppText style={[styles.footerText, { color: theme.iconColor }]}>
-                            {" "}· MIT License
+                        <AppText
+                            style={[
+                                styles.footerText,
+                                { color: theme.iconColor },
+                            ]}
+                        >
+                            {" "}
+                            · MIT License
                         </AppText>
                     </View>
-                    <AppText style={[styles.footerText, { color: theme.iconColor }]}>
+                    <AppText
+                        style={[styles.footerText, { color: theme.iconColor }]}
+                    >
                         Not affiliated with F1 or FIA
                     </AppText>
                 </View>

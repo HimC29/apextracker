@@ -22,7 +22,12 @@ export function useCalendar(year) {
 
             // Serve from cache unless the caller explicitly asks for a refresh.
             if (!forceRefresh && calendarCache[year]) {
-                setState({ year, races: calendarCache[year], loading: false, error: null });
+                setState({
+                    year,
+                    races: calendarCache[year],
+                    loading: false,
+                    error: null,
+                });
                 return;
             }
 
@@ -33,7 +38,12 @@ export function useCalendar(year) {
                 const result = await getSeasonCalendar(year);
                 calendarCache[year] = result;
                 if (id === requestId.current) {
-                    setState({ year, races: result, loading: false, error: null });
+                    setState({
+                        year,
+                        races: result,
+                        loading: false,
+                        error: null,
+                    });
                 }
             } catch (err) {
                 if (id === requestId.current) {
@@ -41,7 +51,7 @@ export function useCalendar(year) {
                 }
             }
         },
-        [year]
+        [year],
     );
 
     useEffect(() => {

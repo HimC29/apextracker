@@ -1,11 +1,11 @@
 // Latest tab: shows the full classification for the most recent race.
-import { StyleSheet, View } from 'react-native';
-import { Spacing } from '../../constants/Theme';
-import { useTheme } from '../../hooks/useTheme';
-import { useLastRace } from '../../hooks/useLastRace';
-import AppText from '../../components/AppText';
-import Leaderboard from '../../components/Leaderboard';
-import RefreshScrollView from '../../components/RefreshScrollView';
+import { StyleSheet, View } from "react-native";
+import { Spacing } from "../../constants/Theme";
+import { useTheme } from "../../hooks/useTheme";
+import { useLastRace } from "../../hooks/useLastRace";
+import AppText from "../../components/AppText";
+import Leaderboard from "../../components/Leaderboard";
+import RefreshScrollView from "../../components/RefreshScrollView";
 
 const Latest = () => {
     const theme = useTheme();
@@ -22,8 +22,14 @@ const Latest = () => {
                         <AppText title style={styles.raceTitle}>
                             {lastRace.raceName}
                         </AppText>
-                        <AppText style={[styles.subtitle, { color: theme.iconColor }]}>
-                            Round {lastRace.round} · {lastRace.circuit} · {lastRace.date}
+                        <AppText
+                            style={[
+                                styles.subtitle,
+                                { color: theme.iconColor },
+                            ]}
+                        >
+                            Round {lastRace.round} · {lastRace.circuit} ·{" "}
+                            {lastRace.date}
                         </AppText>
                     </View>
 

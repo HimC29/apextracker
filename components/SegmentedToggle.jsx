@@ -4,7 +4,13 @@ import { useTheme } from "../hooks/useTheme";
 import { Spacing, Colors } from "../constants/Theme";
 import AppText from "./AppText";
 
-export default function SegmentedToggle({ options, value, onChange, style, compact = false }) {
+export default function SegmentedToggle({
+    options,
+    value,
+    onChange,
+    style,
+    compact = false,
+}) {
     const theme = useTheme();
 
     return (

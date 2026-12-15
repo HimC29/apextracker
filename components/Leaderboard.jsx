@@ -1,9 +1,9 @@
 // Generic leaderboard list rendered inside a Card, with optional subtext and right-aligned values.
-import { StyleSheet, View } from 'react-native';
-import { useTheme } from '../hooks/useTheme';
-import { Spacing } from '../constants/Theme';
-import AppText from './AppText';
-import Card from './Card';
+import { StyleSheet, View } from "react-native";
+import { useTheme } from "../hooks/useTheme";
+import { Spacing } from "../constants/Theme";
+import AppText from "./AppText";
+import Card from "./Card";
 
 const Leaderboard = ({ label, items = [], compact = false }) => {
     const theme = useTheme();
@@ -46,7 +46,9 @@ const Leaderboard = ({ label, items = [], compact = false }) => {
 
                     <View style={styles.rightContainer}>
                         {item.rightText && (
-                            <AppText style={styles.rightText}>{item.rightText}</AppText>
+                            <AppText style={styles.rightText}>
+                                {item.rightText}
+                            </AppText>
                         )}
                         {item.rightSubtext && (
                             <AppText
@@ -70,8 +72,8 @@ export default Leaderboard;
 
 const styles = StyleSheet.create({
     row: {
-        flexDirection: 'row',
-        alignItems: 'center',
+        flexDirection: "row",
+        alignItems: "center",
         paddingVertical: Spacing.sm,
     },
     rowCompact: {
@@ -80,8 +82,8 @@ const styles = StyleSheet.create({
     pos: {
         width: 22,
         marginRight: Spacing.md,
-        textAlign: 'center',
-        fontWeight: '700',
+        textAlign: "center",
+        fontWeight: "700",
         fontSize: 15,
     },
     posCompact: {
@@ -93,7 +95,7 @@ const styles = StyleSheet.create({
     },
     driver: {
         fontSize: 15,
-        fontWeight: '600',
+        fontWeight: "600",
     },
     subtext: {
         fontSize: 12,
@@ -103,11 +105,11 @@ const styles = StyleSheet.create({
         marginTop: 0,
     },
     rightContainer: {
-        alignItems: 'flex-end',
+        alignItems: "flex-end",
     },
     rightText: {
         fontSize: 13,
-        fontWeight: '700',
+        fontWeight: "700",
     },
     rightSubtext: {
         fontSize: 11,

@@ -1,10 +1,10 @@
 // Bottom tab navigator that registers the app's five tabs and applies the shared theme.
 import { Tabs } from "expo-router";
-import { StatusBar } from 'expo-status-bar';
+import { StatusBar } from "expo-status-bar";
 
 import { Ionicons } from "@expo/vector-icons";
 
-import { useTheme } from '../../hooks/useTheme';
+import { useTheme } from "../../hooks/useTheme";
 import { Colors } from "../../constants/Theme";
 
 export default function TabsLayout() {
@@ -69,7 +69,11 @@ export default function TabsLayout() {
                     options={{
                         title: "Calendar",
                         tabBarIcon: ({ color, size }) => (
-                            <Ionicons name="calendar" size={size} color={color} />
+                            <Ionicons
+                                name="calendar"
+                                size={size}
+                                color={color}
+                            />
                         ),
                     }}
                 />

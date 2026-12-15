@@ -20,7 +20,7 @@ export async function getNextRace() {
     return {
         raceName: race.raceName,
         round: race.round,
-        date: race.date
+        date: race.date,
     };
 }
 
@@ -147,8 +147,7 @@ export async function getSeasonCalendar(year = "current") {
         date: r.date,
         startsAt: trustTimes ? toUtcIso(r.date, r.time) : null,
         sessions: trustTimes
-            ? SESSIONS
-                  .filter(([key]) => r[key])
+            ? SESSIONS.filter(([key]) => r[key])
                   .map(([key, name]) => ({
                       name,
                       startsAt: toUtcIso(r[key].date, r[key].time),

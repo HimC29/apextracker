@@ -35,7 +35,8 @@ export default function RefreshScrollView({
     }, [onRefresh, refreshAll]);
 
     // Let a parent control the spinner while still supporting refreshes handled here.
-    const isRefreshing = refreshing !== undefined ? refreshing : localRefreshing;
+    const isRefreshing =
+        refreshing !== undefined ? refreshing : localRefreshing;
 
     return (
         <ScrollView

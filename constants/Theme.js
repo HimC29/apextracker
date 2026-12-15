@@ -3,7 +3,7 @@ export const Colors = {
     // Brand/accent colors that are the same in both themes.
     primary: "#E10600",
     warning: "#FF9F1C",
-    
+
     dark: {
         text: "#D1D5DB",
         title: "#FFFFFF",
@@ -26,6 +26,6 @@ export const Colors = {
         border: "#E5E7EB",
         link: "#2563EB",
     },
-}
+};
 
 export const Spacing = { xs: 4, sm: 8, md: 16, ml: 20, lg: 24 };

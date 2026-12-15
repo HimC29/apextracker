@@ -4,7 +4,16 @@ import Card from "./Card";
 import AppText from "./AppText";
 import { Spacing, Colors } from "../constants/Theme";
 
-export default function LeaderboardCard({ label, items, loading, error, errorMessage, theme, onPress, style }) {
+export default function LeaderboardCard({
+    label,
+    items,
+    loading,
+    error,
+    errorMessage,
+    theme,
+    onPress,
+    style,
+}) {
     // Keep the home-screen card compact; the full standings live on their own screen.
     const previewItems = items ? items.slice(0, 3) : [];
 
@@ -25,14 +34,23 @@ export default function LeaderboardCard({ label, items, loading, error, errorMes
                                 },
                             ]}
                         >
-                            <AppText style={[styles.pos, { color: theme.title }]}>
+                            <AppText
+                                style={[styles.pos, { color: theme.title }]}
+                            >
                                 {item.pos}
                             </AppText>
 
                             <View style={styles.driverContainer}>
-                                <AppText style={styles.driver}>{item.driver}</AppText>
+                                <AppText style={styles.driver}>
+                                    {item.driver}
+                                </AppText>
                                 {item.constructor && (
-                                    <AppText style={[styles.subtext, { color: theme.iconColor }]}>
+                                    <AppText
+                                        style={[
+                                            styles.subtext,
+                                            { color: theme.iconColor },
+                                        ]}
+                                    >
                                         {item.constructor}
                                     </AppText>
                                 )}
@@ -40,10 +58,17 @@ export default function LeaderboardCard({ label, items, loading, error, errorMes
 
                             <View style={styles.rightContainer}>
                                 {item.rightText && (
-                                    <AppText style={styles.rightText}>{item.rightText}</AppText>
+                                    <AppText style={styles.rightText}>
+                                        {item.rightText}
+                                    </AppText>
                                 )}
                                 {item.rightSubtext && (
-                                    <AppText style={[styles.rightSubtext, { color: theme.iconColor }]}>
+                                    <AppText
+                                        style={[
+                                            styles.rightSubtext,
+                                            { color: theme.iconColor },
+                                        ]}
+                                    >
                                         {item.rightSubtext}
                                     </AppText>
                                 )}
