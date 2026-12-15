@@ -7,6 +7,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../hooks/useTheme";
 import { Colors } from "../../constants/Theme";
 
+const tabBarIcon = (iconName) =>
+    function TabBarIcon({ color, size }) {
+        return <Ionicons name={iconName} size={size} color={color} />;
+    };
+
 export default function TabsLayout() {
     const theme = useTheme();
 
@@ -41,49 +46,35 @@ export default function TabsLayout() {
                     options={{
                         title: "Home",
                         headerShown: false,
-                        tabBarIcon: ({ color, size }) => (
-                            <Ionicons name="home" size={size} color={color} />
-                        ),
+                        tabBarIcon: tabBarIcon("home"),
                     }}
                 />
                 <Tabs.Screen
                     name="latest"
                     options={{
                         title: "Latest",
-                        tabBarIcon: ({ color, size }) => (
-                            <Ionicons name="flag" size={size} color={color} />
-                        ),
+                        tabBarIcon: tabBarIcon("flag"),
                     }}
                 />
                 <Tabs.Screen
                     name="standings"
                     options={{
                         title: "Standings",
-                        tabBarIcon: ({ color, size }) => (
-                            <Ionicons name="trophy" size={size} color={color} />
-                        ),
+                        tabBarIcon: tabBarIcon("trophy"),
                     }}
                 />
                 <Tabs.Screen
                     name="calendar"
                     options={{
                         title: "Calendar",
-                        tabBarIcon: ({ color, size }) => (
-                            <Ionicons
-                                name="calendar"
-                                size={size}
-                                color={color}
-                            />
-                        ),
+                        tabBarIcon: tabBarIcon("calendar"),
                     }}
                 />
                 <Tabs.Screen
                     name="history"
                     options={{
                         title: "History",
-                        tabBarIcon: ({ color, size }) => (
-                            <Ionicons name="time" size={size} color={color} />
-                        ),
+                        tabBarIcon: tabBarIcon("time"),
                     }}
                 />
             </Tabs>

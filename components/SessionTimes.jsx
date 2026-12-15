@@ -19,6 +19,67 @@ const EMPHASIZED_SESSIONS = new Set([
     "Race",
 ]);
 
+function groupSessionsByDay(allSessions) {
+    return allSessions.reduce((groups, session) => {
+        const start = new Date(session.startsAt);
+        const key = localDateString(start);
+        if (!groups[key]) {
+            groups[key] = { date: start, sessions: [] };
+        }
+        groups[key].sessions.push(session);
+        return groups;
+    }, {});
+}
+
+function SessionRow({ session, theme, dimPast }) {
+    const start = new Date(session.startsAt);
+    const isEmphasized = EMPHASIZED_SESSIONS.has(session.name);
+    const isPast = dimPast && start < new Date();
+
+    return (
+        <View style={[styles.row, isPast && styles.past]}>
+            <AppText
+                style={[
+                    styles.name,
+                    {
+                        color: isEmphasized ? theme.title : theme.text,
+                        fontWeight: isEmphasized ? "700" : "400",
+                    },
+                ]}
+            >
+                {session.name}
+            </AppText>
+            <AppText style={[styles.time, { color: theme.text }]}>
+                {formatLocalTime(start)}
+            </AppText>
+        </View>
+    );
+}
+
+function DayGroup({ day, theme, dimPast, isFirstGroup }) {
+    return (
+        <View>
+            <AppText
+                style={[
+                    styles.day,
+                    !isFirstGroup && styles.dayGroup,
+                    { color: theme.iconColor },
+                ]}
+            >
+                {formatLocalDayLong(day.date)}
+            </AppText>
+            {day.sessions.map((session) => (
+                <SessionRow
+                    key={session.name}
+                    session={session}
+                    theme={theme}
+                    dimPast={dimPast}
+                />
+            ))}
+        </View>
+    );
+}
+
 export default function SessionTimes({
     sessions,
     raceStartsAt,
@@ -36,15 +97,7 @@ export default function SessionTimes({
 
     if (allSessions.length === 0) return null;
 
-    const days = allSessions.reduce((groups, session) => {
-        const start = new Date(session.startsAt);
-        const key = localDateString(start);
-        if (!groups[key]) {
-            groups[key] = { date: start, sessions: [] };
-        }
-        groups[key].sessions.push(session);
-        return groups;
-    }, {});
+    const sessionsByDay = groupSessionsByDay(allSessions);
 
     return (
         <View style={[styles.container, { borderTopColor: theme.border }]}>
@@ -71,58 +124,14 @@ export default function SessionTimes({
 
             {open && (
                 <View>
-                    {Object.values(days).map((day, index) => (
-                        <View key={localDateString(day.date)}>
-                            <AppText
-                                style={[
-                                    styles.day,
-                                    index > 0 && styles.dayGroup,
-                                    { color: theme.iconColor },
-                                ]}
-                            >
-                                {formatLocalDayLong(day.date)}
-                            </AppText>
-                            {day.sessions.map((session) => {
-                                const start = new Date(session.startsAt);
-                                const isEmphasized = EMPHASIZED_SESSIONS.has(
-                                    session.name,
-                                );
-                                const isPast = dimPast && start < new Date();
-                                return (
-                                    <View
-                                        key={session.name}
-                                        style={[
-                                            styles.row,
-                                            isPast && styles.past,
-                                        ]}
-                                    >
-                                        <AppText
-                                            style={[
-                                                styles.name,
-                                                {
-                                                    color: isEmphasized
-                                                        ? theme.title
-                                                        : theme.text,
-                                                    fontWeight: isEmphasized
-                                                        ? "700"
-                                                        : "400",
-                                                },
-                                            ]}
-                                        >
-                                            {session.name}
-                                        </AppText>
-                                        <AppText
-                                            style={[
-                                                styles.time,
-                                                { color: theme.text },
-                                            ]}
-                                        >
-                                            {formatLocalTime(start)}
-                                        </AppText>
-                                    </View>
-                                );
-                            })}
-                        </View>
+                    {Object.values(sessionsByDay).map((day, index) => (
+                        <DayGroup
+                            key={localDateString(day.date)}
+                            day={day}
+                            theme={theme}
+                            dimPast={dimPast}
+                            isFirstGroup={index === 0}
+                        />
                     ))}
                     <AppText
                         style={[styles.footer, { color: theme.iconColor }]}

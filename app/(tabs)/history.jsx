@@ -29,6 +29,50 @@ const SESSION_OPTIONS = [
     { label: "Qualifying", value: "quali" },
 ];
 
+function DropdownButton({
+    theme,
+    label,
+    accessibilityLabel,
+    onPress,
+    disabled = false,
+    wide = false,
+    opacity,
+    isOpen,
+}) {
+    return (
+        <Pressable
+            style={[
+                styles.dropdownButton,
+                wide ? styles.dropdownButtonWide : styles.yearButton,
+                {
+                    backgroundColor: theme.uiBackground,
+                    ...(opacity !== undefined ? { opacity } : null),
+                },
+            ]}
+            onPress={onPress}
+            disabled={disabled}
+            accessibilityRole="button"
+            accessibilityLabel={accessibilityLabel}
+        >
+            <AppText
+                numberOfLines={wide ? 1 : undefined}
+                ellipsizeMode={wide ? "tail" : undefined}
+                style={[
+                    styles.dropdownText,
+                    wide && styles.dropdownButtonWideText,
+                ]}
+            >
+                {label}
+            </AppText>
+            <Ionicons
+                name={isOpen ? "chevron-up" : "chevron-down"}
+                size={16}
+                color={theme.iconColor}
+            />
+        </Pressable>
+    );
+}
+
 const History = () => {
     const theme = useTheme();
     const [year, setYear] = useState(String(CURRENT_YEAR));
@@ -95,7 +139,9 @@ const History = () => {
     const selectedRace = finishedRaces.find(
         (race) => race.round === effectiveRound,
     );
-    const hasSprint = selectedRace?.sessions?.some((s) => s.name === "Sprint");
+    const hasSprint = selectedRace?.sessions?.some(
+        (session) => session.name === "Sprint",
+    );
     // Sprint only exists for sprint weekends, so the Sprint segment comes
     // and goes with the selected race; if it was active for a non-sprint
     // race, fall back to Race (the Sprint preference resumes if the user
@@ -104,10 +150,10 @@ const History = () => {
         session === "sprint" && !hasSprint ? "race" : session;
     const sessionOptions = hasSprint
         ? SESSION_OPTIONS
-        : SESSION_OPTIONS.filter((o) => o.value !== "sprint");
+        : SESSION_OPTIONS.filter((option) => option.value !== "sprint");
 
     const {
-        data,
+        data: sessionResults,
         loading: resultsLoading,
         error: resultsError,
         refetch,
@@ -161,7 +207,7 @@ const History = () => {
         () =>
             finishedRaces.map((race) => {
                 const isSprint = race.sessions?.some(
-                    (s) => s.name === "Sprint",
+                    (session) => session.name === "Sprint",
                 );
                 return {
                     value: race.round,
@@ -177,7 +223,7 @@ const History = () => {
 
     const items = useMemo(
         () =>
-            data?.results?.map((result) =>
+            sessionResults?.results?.map((result) =>
                 effectiveSession !== "quali"
                     ? {
                           pos: result.pos,
@@ -196,10 +242,18 @@ const History = () => {
                           rightText: result.time,
                       },
             ) ?? [],
-        [data, effectiveSession],
+        [sessionResults, effectiveSession],
     );
 
-    const noResults = !data || !data.results || data.results.length === 0;
+    const noResults =
+        !sessionResults ||
+        !sessionResults.results ||
+        sessionResults.results.length === 0;
+    const hasFinishedRaces = finishedRaces.length > 0;
+    const showNoFinishedRaces = !loading && !error && !hasFinishedRaces;
+    const showNoSessionData =
+        !loading && !error && hasFinishedRaces && noResults;
+    const showResults = !loading && !error && !noResults;
 
     return (
         <View style={[styles.screen, { backgroundColor: theme.background }]}>
@@ -209,74 +263,36 @@ const History = () => {
             >
                 <View style={[styles.bar, { borderBottomColor: theme.border }]}>
                     <View style={styles.toolbarRow}>
-                        <Pressable
-                            style={[
-                                styles.dropdownButton,
-                                styles.yearButton,
-                                { backgroundColor: theme.uiBackground },
-                            ]}
+                        <DropdownButton
+                            theme={theme}
+                            label={year}
+                            accessibilityLabel={`Select year, currently ${year}`}
                             onPress={() =>
                                 setSelector(selector === "year" ? null : "year")
                             }
-                            accessibilityRole="button"
-                            accessibilityLabel={`Select year, currently ${year}`}
-                        >
-                            <AppText style={styles.dropdownText}>
-                                {year}
-                            </AppText>
-                            <Ionicons
-                                name={
-                                    selector === "year"
-                                        ? "chevron-up"
-                                        : "chevron-down"
-                                }
-                                size={16}
-                                color={theme.iconColor}
-                            />
-                        </Pressable>
-                        <Pressable
-                            style={[
-                                styles.dropdownButton,
-                                styles.dropdownButtonWide,
-                                {
-                                    backgroundColor: theme.uiBackground,
-                                    opacity: finishedRaces.length ? 1 : 0.5,
-                                },
-                            ]}
-                            disabled={!finishedRaces.length}
-                            onPress={() =>
-                                setSelector(selector === "race" ? null : "race")
-                            }
-                            accessibilityRole="button"
-                            accessibilityLabel={`Select race, currently ${selectedRace?.raceName ?? "none"}`}
-                        >
-                            <AppText
-                                numberOfLines={1}
-                                ellipsizeMode="tail"
-                                style={[
-                                    styles.dropdownText,
-                                    styles.dropdownButtonWideText,
-                                ]}
-                            >
-                                {calendarLoading
+                            isOpen={selector === "year"}
+                        />
+                        <DropdownButton
+                            theme={theme}
+                            label={
+                                calendarLoading
                                     ? "Loading..."
                                     : selectedRace
                                       ? selectedRace.raceName.replace(
                                             " Grand Prix",
                                             "",
                                         )
-                                      : "No races"}
-                            </AppText>
-                            <Ionicons
-                                name={
-                                    selector === "race"
-                                        ? "chevron-up"
-                                        : "chevron-down"
-                                }
-                                size={16}
-                                color={theme.iconColor}
-                            />
-                        </Pressable>
+                                      : "No races"
+                            }
+                            accessibilityLabel={`Select race, currently ${selectedRace?.raceName ?? "none"}`}
+                            onPress={() =>
+                                setSelector(selector === "race" ? null : "race")
+                            }
+                            disabled={!finishedRaces.length}
+                            wide
+                            opacity={finishedRaces.length ? 1 : 0.5}
+                            isOpen={selector === "race"}
+                        />
                     </View>
                 </View>
 
@@ -309,26 +325,23 @@ const History = () => {
                     </>
                 )}
 
-                {!loading && !error && finishedRaces.length === 0 && (
+                {showNoFinishedRaces && (
                     <AppText>No finished races for {year}</AppText>
                 )}
 
-                {!loading &&
-                    !error &&
-                    finishedRaces.length > 0 &&
-                    noResults && (
-                        <AppText>
-                            No{" "}
-                            {SESSION_OPTIONS.find(
-                                (o) => o.value === effectiveSession,
-                            )?.label.toLowerCase()}{" "}
-                            data for this race.
-                        </AppText>
-                    )}
+                {showNoSessionData && (
+                    <AppText>
+                        No{" "}
+                        {SESSION_OPTIONS.find(
+                            (option) => option.value === effectiveSession,
+                        )?.label.toLowerCase()}{" "}
+                        data for this race.
+                    </AppText>
+                )}
 
-                {!loading && !error && !noResults && (
+                {showResults && (
                     <Leaderboard
-                        label={`${data.raceName} ${year}`}
+                        label={`${sessionResults.raceName} ${year}`}
                         items={items}
                         compact
                     />

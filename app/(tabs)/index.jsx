@@ -23,6 +23,74 @@ import { useLastRace } from "../../hooks/useLastRace";
 import { useDriverStandings } from "../../hooks/useDriverStandings";
 import RefreshScrollView from "../../components/RefreshScrollView";
 
+function NextRaceCard({ nextRace, loading, error, onRetry, onPress }) {
+    return (
+        <Card label="Next Race" onPress={onPress} style={styles.card}>
+            {loading && <AppText>Loading...</AppText>}
+            {error && (
+                <>
+                    <AppText>Couldn’t load the next race</AppText>
+                    <RetryButton onPress={onRetry} />
+                </>
+            )}
+            {!loading && !error && !nextRace && (
+                <AppText>Off season - Next calendar coming soon!</AppText>
+            )}
+            {nextRace && (
+                <>
+                    {/* Title variant defaults to 24px; shrink it to fit this compact card. */}
+                    <AppText title style={{ fontSize: 14 }}>
+                        {nextRace.raceName}
+                    </AppText>
+                    <AppText>
+                        Round {nextRace.round} - {nextRace.date}
+                    </AppText>
+                </>
+            )}
+        </Card>
+    );
+}
+
+function Footer({ theme, appVersion }) {
+    return (
+        <View style={styles.footer}>
+            <View style={styles.footerRow}>
+                <Pressable
+                    onPress={() => Linking.openURL("https://github.com/HimC29")}
+                >
+                    <AppText
+                        style={[
+                            styles.footerText,
+                            {
+                                color: theme.link,
+                                textDecorationLine: "underline",
+                            },
+                        ]}
+                    >
+                        @HimC29
+                    </AppText>
+                </Pressable>
+                <AppText
+                    style={[styles.footerText, { color: theme.iconColor }]}
+                >
+                    {" "}
+                    · MIT License
+                </AppText>
+            </View>
+            <AppText style={[styles.footerText, { color: theme.iconColor }]}>
+                Not affiliated with F1 or FIA
+            </AppText>
+            {appVersion && (
+                <AppText
+                    style={[styles.footerText, { color: theme.iconColor }]}
+                >
+                    v{appVersion}
+                </AppText>
+            )}
+        </View>
+    );
+}
+
 const Index = () => {
     const theme = useTheme();
     const { width } = useWindowDimensions();
@@ -79,42 +147,20 @@ const Index = () => {
             </View>
 
             <RefreshScrollView>
-                <Card
-                    label="Next Race"
+                <NextRaceCard
+                    nextRace={nextRace}
+                    loading={nextLoading}
+                    error={nextError}
+                    onRetry={nextRefetch}
                     onPress={() => router.push("/calendar")}
-                    style={styles.card}
-                >
-                    {nextLoading && <AppText>Loading...</AppText>}
-                    {nextError && (
-                        <>
-                            <AppText>Couldn’t load the next race</AppText>
-                            <RetryButton onPress={nextRefetch} />
-                        </>
-                    )}
-                    {!nextLoading && !nextError && !nextRace && (
-                        <AppText>
-                            Off season - Next calendar coming soon!
-                        </AppText>
-                    )}
-                    {nextRace && (
-                        <>
-                            {/* Title variant defaults to 24px; shrink it to fit this compact card. */}
-                            <AppText title style={{ fontSize: 14 }}>
-                                {nextRace.raceName}
-                            </AppText>
-                            <AppText>
-                                Round {nextRace.round} - {nextRace.date}
-                            </AppText>
-                        </>
-                    )}
-                </Card>
+                />
 
                 <View style={isTablet ? styles.row : undefined}>
                     <LeaderboardCard
                         label="Last Race"
-                        items={lastRace?.results.map((r) => ({
-                            ...r,
-                            rightText: r.time,
+                        items={lastRace?.results.map((result) => ({
+                            ...result,
+                            rightText: result.time,
                         }))}
                         loading={lastLoading}
                         error={lastError}
@@ -127,9 +173,9 @@ const Index = () => {
 
                     <LeaderboardCard
                         label="Championship"
-                        items={standings.map((d) => ({
-                            ...d,
-                            rightText: `${d.pts} pts`,
+                        items={standings.map((driverStanding) => ({
+                            ...driverStanding,
+                            rightText: `${driverStanding.pts} pts`,
                         }))}
                         loading={standingsLoading}
                         error={standingsError}
@@ -141,51 +187,7 @@ const Index = () => {
                     />
                 </View>
 
-                <View style={styles.footer}>
-                    <View style={styles.footerRow}>
-                        <Pressable
-                            onPress={() =>
-                                Linking.openURL("https://github.com/HimC29")
-                            }
-                        >
-                            <AppText
-                                style={[
-                                    styles.footerText,
-                                    {
-                                        color: theme.link,
-                                        textDecorationLine: "underline",
-                                    },
-                                ]}
-                            >
-                                @HimC29
-                            </AppText>
-                        </Pressable>
-                        <AppText
-                            style={[
-                                styles.footerText,
-                                { color: theme.iconColor },
-                            ]}
-                        >
-                            {" "}
-                            · MIT License
-                        </AppText>
-                    </View>
-                    <AppText
-                        style={[styles.footerText, { color: theme.iconColor }]}
-                    >
-                        Not affiliated with F1 or FIA
-                    </AppText>
-                    {appVersion && (
-                        <AppText
-                            style={[
-                                styles.footerText,
-                                { color: theme.iconColor },
-                            ]}
-                        >
-                            v{appVersion}
-                        </AppText>
-                    )}
-                </View>
+                <Footer theme={theme} appVersion={appVersion} />
             </RefreshScrollView>
         </SafeAreaView>
     );

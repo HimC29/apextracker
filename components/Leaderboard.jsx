@@ -10,6 +10,113 @@ import FastestLapIcon from "./FastestLapIcon";
 // Colour for positions gained; losses use the brand red.
 const GAINED_COLOR = "#2FA84F";
 
+function LeaderboardRow({ item, theme, compact, isLastRow }) {
+    const gainedLabel =
+        item.positionsGained == null
+            ? null
+            : item.positionsGained > 0
+              ? `▲${item.positionsGained}`
+              : `▼${Math.abs(item.positionsGained)}`;
+    const gainedColor =
+        item.positionsGained != null && item.positionsGained > 0
+            ? GAINED_COLOR
+            : Colors.primary;
+
+    return (
+        <View
+            style={[
+                styles.row,
+                // Compact mode trims row spacing so more positions fit on screen.
+                compact && styles.rowCompact,
+                // Separators belong between rows only, not after the last one.
+                !isLastRow && {
+                    borderBottomWidth: 1,
+                    borderBottomColor: theme.uiBackground,
+                },
+            ]}
+        >
+            <AppText
+                style={[
+                    styles.pos,
+                    compact && styles.posCompact,
+                    // Retired drivers are greyed out; the status text on the right stays full contrast.
+                    item.retired && { color: theme.iconColor },
+                ]}
+            >
+                {item.pos}
+            </AppText>
+
+            <View style={styles.driverContainer}>
+                <View style={styles.driverRow}>
+                    <AppText
+                        style={[
+                            styles.driver,
+                            item.retired && {
+                                color: theme.iconColor,
+                            },
+                        ]}
+                    >
+                        {item.driver}
+                    </AppText>
+                    {item.hasFastestLap && (
+                        <View style={styles.fastestLapIcon}>
+                            <FastestLapIcon size={compact ? 14 : 16} />
+                        </View>
+                    )}
+                </View>
+                {(item.subtext || item.positionsGained != null) && (
+                    <View style={styles.subtextRow}>
+                        {item.subtext && (
+                            <AppText
+                                style={[
+                                    styles.subtext,
+                                    compact && styles.subtextCompact,
+                                    { color: theme.iconColor },
+                                ]}
+                            >
+                                {item.subtext}
+                            </AppText>
+                        )}
+                        {item.positionsGained != null && (
+                            <AppText
+                                style={[
+                                    styles.subtext,
+                                    compact && styles.subtextCompact,
+                                    {
+                                        color: gainedColor,
+                                        marginLeft: item.subtext
+                                            ? Spacing.xs
+                                            : 0,
+                                    },
+                                ]}
+                            >
+                                {gainedLabel}
+                            </AppText>
+                        )}
+                    </View>
+                )}
+            </View>
+
+            <View style={styles.rightContainer}>
+                {item.rightText && (
+                    <AppText style={styles.rightText}>{item.rightText}</AppText>
+                )}
+                {item.rightSubtext && (
+                    <AppText
+                        style={[
+                            styles.rightSubtext,
+                            compact && styles.rightSubtextCompact,
+                            { color: theme.iconColor },
+                        ]}
+                    >
+                        {item.rightSubtext}
+                    </AppText>
+                )}
+            </View>
+        </View>
+    );
+}
+
 // Memoized on export: callers pass memoized items, so identical props can skip re-rendering every row.
 function Leaderboard({ label, items = [], compact = false }) {
     const theme = useTheme();
@@ -17,106 +124,14 @@ function Leaderboard({ label, items = [], compact = false }) {
     return (
         <Card label={label}>
             {items.map((item, index) => (
-                <View
+                <LeaderboardRow
                     // Shared-drive seasons can repeat a position, so combine pos, driver, and index.
                     key={`${item.pos}-${item.driver}-${index}`}
-                    style={[
-                        styles.row,
-                        // Compact mode trims row spacing so more positions fit on screen.
-                        compact && styles.rowCompact,
-                        // Separators belong between rows only, not after the last one.
-                        index !== items.length - 1 && {
-                            borderBottomWidth: 1,
-                            borderBottomColor: theme.uiBackground,
-                        },
-                    ]}
-                >
-                    <AppText
-                        style={[
-                            styles.pos,
-                            compact && styles.posCompact,
-                            // Retired drivers are greyed out; the status text on the right stays full contrast.
-                            item.retired && { color: theme.iconColor },
-                        ]}
-                    >
-                        {item.pos}
-                    </AppText>
-
-                    <View style={styles.driverContainer}>
-                        <View style={styles.driverRow}>
-                            <AppText
-                                style={[
-                                    styles.driver,
-                                    item.retired && {
-                                        color: theme.iconColor,
-                                    },
-                                ]}
-                            >
-                                {item.driver}
-                            </AppText>
-                            {item.hasFastestLap && (
-                                <View style={styles.fastestLapIcon}>
-                                    <FastestLapIcon size={compact ? 14 : 16} />
-                                </View>
-                            )}
-                        </View>
-                        {(item.subtext || item.positionsGained != null) && (
-                            <View style={styles.subtextRow}>
-                                {item.subtext && (
-                                    <AppText
-                                        style={[
-                                            styles.subtext,
-                                            compact && styles.subtextCompact,
-                                            { color: theme.iconColor },
-                                        ]}
-                                    >
-                                        {item.subtext}
-                                    </AppText>
-                                )}
-                                {item.positionsGained != null && (
-                                    <AppText
-                                        style={[
-                                            styles.subtext,
-                                            compact && styles.subtextCompact,
-                                            {
-                                                color:
-                                                    item.positionsGained > 0
-                                                        ? GAINED_COLOR
-                                                        : Colors.primary,
-                                                marginLeft: item.subtext
-                                                    ? Spacing.xs
-                                                    : 0,
-                                            },
-                                        ]}
-                                    >
-                                        {item.positionsGained > 0
-                                            ? `▲${item.positionsGained}`
-                                            : `▼${Math.abs(item.positionsGained)}`}
-                                    </AppText>
-                                )}
-                            </View>
-                        )}
-                    </View>
-
-                    <View style={styles.rightContainer}>
-                        {item.rightText && (
-                            <AppText style={styles.rightText}>
-                                {item.rightText}
-                            </AppText>
-                        )}
-                        {item.rightSubtext && (
-                            <AppText
-                                style={[
-                                    styles.rightSubtext,
-                                    compact && styles.rightSubtextCompact,
-                                    { color: theme.iconColor },
-                                ]}
-                            >
-                                {item.rightSubtext}
-                            </AppText>
-                        )}
-                    </View>
-                </View>
+                    item={item}
+                    theme={theme}
+                    compact={compact}
+                    isLastRow={index === items.length - 1}
+                />
             ))}
         </Card>
     );

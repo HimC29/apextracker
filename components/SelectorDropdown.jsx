@@ -17,6 +17,48 @@ import { Colors, Spacing } from "../constants/Theme";
 import { useTheme } from "../hooks/useTheme";
 import AppText from "./AppText";
 
+function OptionRow({ item, theme, isSelected, onPress }) {
+    return (
+        <Pressable
+            onPress={() => onPress(item.value)}
+            accessibilityRole="button"
+            accessibilityState={{
+                selected: isSelected,
+            }}
+            style={[
+                styles.row,
+                isSelected && {
+                    backgroundColor: theme.uiBackground,
+                },
+            ]}
+        >
+            <View style={styles.rowText}>
+                <View style={styles.labelRow}>
+                    <AppText
+                        style={[
+                            styles.rowLabel,
+                            isSelected && styles.rowLabelSelected,
+                        ]}
+                    >
+                        {item.label}
+                    </AppText>
+                    {item.badge}
+                </View>
+                {item.sublabel && (
+                    <AppText
+                        style={[styles.rowSublabel, { color: theme.iconColor }]}
+                    >
+                        {item.sublabel}
+                    </AppText>
+                )}
+            </View>
+            {isSelected && (
+                <Ionicons name="checkmark" size={20} color={Colors.primary} />
+            )}
+        </Pressable>
+    );
+}
+
 export default function SelectorDropdown({
     top,
     onClose,
@@ -32,12 +74,12 @@ export default function SelectorDropdown({
     const listRef = useRef(null);
 
     const filteredOptions = useMemo(() => {
-        const q = query.trim().toLowerCase();
-        if (!q) return options;
+        const normalizedQuery = query.trim().toLowerCase();
+        if (!normalizedQuery) return options;
         return options.filter((option) =>
             `${option.label} ${option.sublabel ?? ""} ${option.search ?? ""}`
                 .toLowerCase()
-                .includes(q),
+                .includes(normalizedQuery),
         );
     }, [options, query]);
 
@@ -135,56 +177,14 @@ export default function SelectorDropdown({
                         }
                         setTimeout(scrollToSelected, 50);
                     }}
-                    renderItem={({ item }) => {
-                        const isSelected = item.value === selectedValue;
-                        return (
-                            <Pressable
-                                onPress={() => handleSelect(item.value)}
-                                accessibilityRole="button"
-                                accessibilityState={{
-                                    selected: isSelected,
-                                }}
-                                style={[
-                                    styles.row,
-                                    isSelected && {
-                                        backgroundColor: theme.uiBackground,
-                                    },
-                                ]}
-                            >
-                                <View style={styles.rowText}>
-                                    <View style={styles.labelRow}>
-                                        <AppText
-                                            style={[
-                                                styles.rowLabel,
-                                                isSelected &&
-                                                    styles.rowLabelSelected,
-                                            ]}
-                                        >
-                                            {item.label}
-                                        </AppText>
-                                        {item.badge}
-                                    </View>
-                                    {item.sublabel && (
-                                        <AppText
-                                            style={[
-                                                styles.rowSublabel,
-                                                { color: theme.iconColor },
-                                            ]}
-                                        >
-                                            {item.sublabel}
-                                        </AppText>
-                                    )}
-                                </View>
-                                {isSelected && (
-                                    <Ionicons
-                                        name="checkmark"
-                                        size={20}
-                                        color={Colors.primary}
-                                    />
-                                )}
-                            </Pressable>
-                        );
-                    }}
+                    renderItem={({ item }) => (
+                        <OptionRow
+                            item={item}
+                            theme={theme}
+                            isSelected={item.value === selectedValue}
+                            onPress={handleSelect}
+                        />
+                    )}
                 />
             )}
         </View>

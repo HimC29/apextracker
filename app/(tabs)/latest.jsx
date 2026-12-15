@@ -41,15 +41,15 @@ const Latest = () => {
 
                     <Leaderboard
                         label="Classification"
-                        items={lastRace.results.map((r) => ({
-                            pos: r.pos,
-                            driver: r.driver,
-                            subtext: r.constructor,
-                            positionsGained: r.positionsGained,
-                            hasFastestLap: r.hasFastestLap,
-                            retired: r.retired,
-                            rightText: `+${r.points} pts`,
-                            rightSubtext: r.time,
+                        items={lastRace.results.map((result) => ({
+                            pos: result.pos,
+                            driver: result.driver,
+                            subtext: result.constructor,
+                            positionsGained: result.positionsGained,
+                            hasFastestLap: result.hasFastestLap,
+                            retired: result.retired,
+                            rightText: `+${result.points} pts`,
+                            rightSubtext: result.time,
                         }))}
                     />
                 </>

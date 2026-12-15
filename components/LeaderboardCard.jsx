@@ -5,6 +5,51 @@ import AppText from "./AppText";
 import RetryButton from "./RetryButton";
 import { Spacing, Colors } from "../constants/Theme";
 
+function PreviewRow({ item, theme, isLastRow }) {
+    return (
+        <View
+            style={[
+                styles.row,
+                !isLastRow && {
+                    borderBottomWidth: 1,
+                    borderBottomColor: theme.uiBackground,
+                },
+            ]}
+        >
+            <AppText style={[styles.pos, { color: theme.title }]}>
+                {item.pos}
+            </AppText>
+
+            <View style={styles.driverContainer}>
+                <AppText style={styles.driver}>{item.driver}</AppText>
+                {item.constructor && (
+                    <AppText
+                        style={[styles.subtext, { color: theme.iconColor }]}
+                    >
+                        {item.constructor}
+                    </AppText>
+                )}
+            </View>
+
+            <View style={styles.rightContainer}>
+                {item.rightText && (
+                    <AppText style={styles.rightText}>{item.rightText}</AppText>
+                )}
+                {item.rightSubtext && (
+                    <AppText
+                        style={[
+                            styles.rightSubtext,
+                            { color: theme.iconColor },
+                        ]}
+                    >
+                        {item.rightSubtext}
+                    </AppText>
+                )}
+            </View>
+        </View>
+    );
+}
+
 export default function LeaderboardCard({
     label,
     items,
@@ -31,56 +76,12 @@ export default function LeaderboardCard({
             {previewItems.length > 0 && (
                 <View>
                     {previewItems.map((item, index) => (
-                        <View
+                        <PreviewRow
                             key={item.pos}
-                            style={[
-                                styles.row,
-                                index !== previewItems.length - 1 && {
-                                    borderBottomWidth: 1,
-                                    borderBottomColor: theme.uiBackground,
-                                },
-                            ]}
-                        >
-                            <AppText
-                                style={[styles.pos, { color: theme.title }]}
-                            >
-                                {item.pos}
-                            </AppText>
-
-                            <View style={styles.driverContainer}>
-                                <AppText style={styles.driver}>
-                                    {item.driver}
-                                </AppText>
-                                {item.constructor && (
-                                    <AppText
-                                        style={[
-                                            styles.subtext,
-                                            { color: theme.iconColor },
-                                        ]}
-                                    >
-                                        {item.constructor}
-                                    </AppText>
-                                )}
-                            </View>
-
-                            <View style={styles.rightContainer}>
-                                {item.rightText && (
-                                    <AppText style={styles.rightText}>
-                                        {item.rightText}
-                                    </AppText>
-                                )}
-                                {item.rightSubtext && (
-                                    <AppText
-                                        style={[
-                                            styles.rightSubtext,
-                                            { color: theme.iconColor },
-                                        ]}
-                                    >
-                                        {item.rightSubtext}
-                                    </AppText>
-                                )}
-                            </View>
-                        </View>
+                            item={item}
+                            theme={theme}
+                            isLastRow={index === previewItems.length - 1}
+                        />
                     ))}
 
                     {onPress && (
