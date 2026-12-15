@@ -1,6 +1,6 @@
 // History tab: browse finished races by season and view race or qualifying results.
-import { useCallback, useMemo, useRef, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BackHandler, Pressable, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { Spacing } from "../../constants/Theme";
@@ -11,7 +11,7 @@ import AppText from "../../components/AppText";
 import Leaderboard from "../../components/Leaderboard";
 import RefreshScrollView from "../../components/RefreshScrollView";
 import SegmentedToggle from "../../components/SegmentedToggle";
-import SelectorModal from "../../components/SelectorModal";
+import SelectorDropdown from "../../components/SelectorDropdown";
 import SprintBadge from "../../components/SprintBadge";
 import { formatLocalDay, localDateString } from "../../utils/time";
 
@@ -37,8 +37,22 @@ const History = () => {
     const [round, setRound] = useState(null);
     const [session, setSession] = useState("race");
     const [selector, setSelector] = useState(null);
+    const [controlsHeight, setControlsHeight] = useState(96);
     const [refreshing, setRefreshing] = useState(false);
     const scrollRef = useRef(null);
+
+    // Android back button closes the open dropdown instead of leaving the tab.
+    useEffect(() => {
+        if (!selector) return;
+        const subscription = BackHandler.addEventListener(
+            "hardwareBackPress",
+            () => {
+                setSelector(null);
+                return true;
+            },
+        );
+        return () => subscription.remove();
+    }, [selector]);
 
     const {
         races,
@@ -188,75 +202,97 @@ const History = () => {
 
     return (
         <View style={[styles.screen, { backgroundColor: theme.background }]}>
-            <View style={[styles.bar, { borderBottomColor: theme.border }]}>
-                <View style={styles.toolbarRow}>
-                    <Pressable
-                        style={[
-                            styles.dropdownButton,
-                            styles.yearButton,
-                            { backgroundColor: theme.uiBackground },
-                        ]}
-                        onPress={() => setSelector("year")}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Select year, currently ${year}`}
-                    >
-                        <AppText style={styles.dropdownText}>{year}</AppText>
-                        <Ionicons
-                            name="chevron-down"
-                            size={16}
-                            color={theme.iconColor}
-                        />
-                    </Pressable>
-                    <Pressable
-                        style={[
-                            styles.dropdownButton,
-                            styles.dropdownButtonWide,
-                            {
-                                backgroundColor: theme.uiBackground,
-                                opacity: finishedRaces.length ? 1 : 0.5,
-                            },
-                        ]}
-                        disabled={!finishedRaces.length}
-                        onPress={() => setSelector("race")}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Select race, currently ${selectedRace?.raceName ?? "none"}`}
-                    >
-                        <AppText
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                            style={[
-                                styles.dropdownText,
-                                styles.dropdownButtonWideText,
-                            ]}
-                        >
-                            {calendarLoading
-                                ? "Loading..."
-                                : selectedRace
-                                  ? selectedRace.raceName.replace(
-                                        " Grand Prix",
-                                        "",
-                                    )
-                                  : "No races"}
-                        </AppText>
-                        <Ionicons
-                            name="chevron-down"
-                            size={16}
-                            color={theme.iconColor}
-                        />
-                    </Pressable>
-                </View>
-            </View>
-
             <View
-                style={[styles.toggleBar, { borderBottomColor: theme.border }]}
+                style={styles.controls}
+                onLayout={(e) => setControlsHeight(e.nativeEvent.layout.height)}
             >
-                <SegmentedToggle
-                    value={effectiveSession}
-                    onChange={handleSessionChange}
-                    style={{ marginBottom: 0 }}
-                    options={sessionOptions}
-                    compact
-                />
+                <View style={[styles.bar, { borderBottomColor: theme.border }]}>
+                    <View style={styles.toolbarRow}>
+                        <Pressable
+                            style={[
+                                styles.dropdownButton,
+                                styles.yearButton,
+                                { backgroundColor: theme.uiBackground },
+                            ]}
+                            onPress={() =>
+                                setSelector(selector === "year" ? null : "year")
+                            }
+                            accessibilityRole="button"
+                            accessibilityLabel={`Select year, currently ${year}`}
+                        >
+                            <AppText style={styles.dropdownText}>
+                                {year}
+                            </AppText>
+                            <Ionicons
+                                name={
+                                    selector === "year"
+                                        ? "chevron-up"
+                                        : "chevron-down"
+                                }
+                                size={16}
+                                color={theme.iconColor}
+                            />
+                        </Pressable>
+                        <Pressable
+                            style={[
+                                styles.dropdownButton,
+                                styles.dropdownButtonWide,
+                                {
+                                    backgroundColor: theme.uiBackground,
+                                    opacity: finishedRaces.length ? 1 : 0.5,
+                                },
+                            ]}
+                            disabled={!finishedRaces.length}
+                            onPress={() =>
+                                setSelector(selector === "race" ? null : "race")
+                            }
+                            accessibilityRole="button"
+                            accessibilityLabel={`Select race, currently ${selectedRace?.raceName ?? "none"}`}
+                        >
+                            <AppText
+                                numberOfLines={1}
+                                ellipsizeMode="tail"
+                                style={[
+                                    styles.dropdownText,
+                                    styles.dropdownButtonWideText,
+                                ]}
+                            >
+                                {calendarLoading
+                                    ? "Loading..."
+                                    : selectedRace
+                                      ? selectedRace.raceName.replace(
+                                            " Grand Prix",
+                                            "",
+                                        )
+                                      : "No races"}
+                            </AppText>
+                            <Ionicons
+                                name={
+                                    selector === "race"
+                                        ? "chevron-up"
+                                        : "chevron-down"
+                                }
+                                size={16}
+                                color={theme.iconColor}
+                            />
+                        </Pressable>
+                    </View>
+                </View>
+
+                <View
+                    style={[
+                        styles.toggleBar,
+                        { borderBottomColor: theme.border },
+                    ]}
+                >
+                    <SegmentedToggle
+                        value={effectiveSession}
+                        onChange={handleSessionChange}
+                        style={{ marginBottom: 0 }}
+                        options={sessionOptions}
+                        compact
+                    />
+                </View>
             </View>
 
             <RefreshScrollView
@@ -293,30 +329,43 @@ const History = () => {
                 )}
             </RefreshScrollView>
 
-            <SelectorModal
-                visible={selector === "year"}
-                onClose={() => setSelector(null)}
-                title="Select year"
-                options={YEAR_OPTIONS}
-                selectedValue={year}
-                onSelect={(newYear) => {
-                    handleYearChange(newYear);
-                    setSelector(null);
-                }}
-                searchPlaceholder="Search years"
-            />
-            <SelectorModal
-                visible={selector === "race"}
-                onClose={() => setSelector(null)}
-                title="Select race"
-                options={raceOptions}
-                selectedValue={effectiveRound}
-                onSelect={(newRound) => {
-                    handleRaceChange(newRound);
-                    setSelector(null);
-                }}
-                searchPlaceholder="Search by GP, circuit, or round"
-            />
+            {selector && (
+                <Pressable
+                    style={styles.backdrop}
+                    onPress={() => setSelector(null)}
+                    accessibilityLabel="Dismiss"
+                />
+            )}
+            {selector === "year" && (
+                <SelectorDropdown
+                    key="year"
+                    top={controlsHeight + Spacing.md}
+                    onClose={() => setSelector(null)}
+                    title="Select year"
+                    options={YEAR_OPTIONS}
+                    selectedValue={year}
+                    onSelect={(newYear) => {
+                        handleYearChange(newYear);
+                        setSelector(null);
+                    }}
+                    searchPlaceholder="Search years"
+                />
+            )}
+            {selector === "race" && (
+                <SelectorDropdown
+                    key="race"
+                    top={controlsHeight + Spacing.md}
+                    onClose={() => setSelector(null)}
+                    title="Select race"
+                    options={raceOptions}
+                    selectedValue={effectiveRound}
+                    onSelect={(newRound) => {
+                        handleRaceChange(newRound);
+                        setSelector(null);
+                    }}
+                    searchPlaceholder="Search by GP, circuit, or round"
+                />
+            )}
         </View>
     );
 };
@@ -326,6 +375,22 @@ export default History;
 const styles = StyleSheet.create({
     screen: {
         flex: 1,
+    },
+    // Above the dropdown backdrop so the toolbar buttons stay tappable
+    // (pressing the same button toggles its dropdown closed).
+    controls: {
+        zIndex: 3,
+        elevation: 3,
+    },
+    backdrop: {
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        zIndex: 2,
+        elevation: 2,
+        backgroundColor: "rgba(0, 0, 0, 0.35)",
     },
     bar: {
         // Compact bars leave more room for the results list.
