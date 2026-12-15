@@ -141,6 +141,8 @@ const History = () => {
                           pos: result.pos,
                           driver: result.driver,
                           subtext: result.constructor,
+                          positionsGained: result.positionsGained,
+                          hasFastestLap: result.hasFastestLap,
                           rightText: `${result.points} pts`,
                           rightSubtext: result.time,
                       }

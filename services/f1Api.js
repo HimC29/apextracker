@@ -58,14 +58,27 @@ function mapRaceResults(race) {
         round: race.round,
         date: race.date,
         circuit: race.Circuit.circuitName,
-        results: race.Results.map((r) => ({
-            pos: r.position,
-            driver: `${r.Driver.givenName} ${r.Driver.familyName}`,
-            constructor: r.Constructor.name,
-            // Non-finishers have no lap time, so fall back to their status string.
-            time: r.status === "Finished" && r.Time ? r.Time.time : r.status,
-            points: r.points,
-        })),
+        results: race.Results.map((r) => {
+            const grid = Number(r.grid);
+            const position = Number(r.position);
+            // Show only the places gained/lost, not the grid slot itself.
+            // A grid of 0 means a pit-lane start, and 0 gained/lost shows no arrow.
+            const gained =
+                Number.isFinite(grid) && grid > 0 && Number.isFinite(position)
+                    ? grid - position
+                    : null;
+            return {
+                pos: r.position,
+                driver: `${r.Driver.givenName} ${r.Driver.familyName}`,
+                constructor: r.Constructor.name,
+                // Non-finishers have no lap time, so fall back to their status string.
+                time:
+                    r.status === "Finished" && r.Time ? r.Time.time : r.status,
+                points: r.points,
+                positionsGained: gained !== 0 ? gained : null,
+                hasFastestLap: r.FastestLap?.rank === "1",
+            };
+        }),
     };
 }
 

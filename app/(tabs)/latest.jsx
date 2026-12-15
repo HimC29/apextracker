@@ -39,6 +39,8 @@ const Latest = () => {
                             pos: r.pos,
                             driver: r.driver,
                             subtext: r.constructor,
+                            positionsGained: r.positionsGained,
+                            hasFastestLap: r.hasFastestLap,
                             rightText: `+${r.points} pts`,
                             rightSubtext: r.time,
                         }))}

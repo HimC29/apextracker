@@ -2,9 +2,13 @@
 import { memo } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTheme } from "../hooks/useTheme";
-import { Spacing } from "../constants/Theme";
+import { Colors, Spacing } from "../constants/Theme";
 import AppText from "./AppText";
 import Card from "./Card";
+import FastestLapIcon from "./FastestLapIcon";
+
+// Colour for positions gained; losses use the brand red.
+const GAINED_COLOR = "#2FA84F";
 
 // Memoized on export: callers pass memoized items, so identical props can skip re-rendering every row.
 function Leaderboard({ label, items = [], compact = false }) {
@@ -32,17 +36,51 @@ function Leaderboard({ label, items = [], compact = false }) {
                     </AppText>
 
                     <View style={styles.driverContainer}>
-                        <AppText style={styles.driver}>{item.driver}</AppText>
-                        {item.subtext && (
-                            <AppText
-                                style={[
-                                    styles.subtext,
-                                    compact && styles.subtextCompact,
-                                    { color: theme.iconColor },
-                                ]}
-                            >
-                                {item.subtext}
+                        <View style={styles.driverRow}>
+                            <AppText style={styles.driver}>
+                                {item.driver}
                             </AppText>
+                            {item.hasFastestLap && (
+                                <View style={styles.fastestLapIcon}>
+                                    <FastestLapIcon size={compact ? 14 : 16} />
+                                </View>
+                            )}
+                        </View>
+                        {(item.subtext || item.positionsGained != null) && (
+                            <View style={styles.subtextRow}>
+                                {item.subtext && (
+                                    <AppText
+                                        style={[
+                                            styles.subtext,
+                                            compact && styles.subtextCompact,
+                                            { color: theme.iconColor },
+                                        ]}
+                                    >
+                                        {item.subtext}
+                                    </AppText>
+                                )}
+                                {item.positionsGained != null && (
+                                    <AppText
+                                        style={[
+                                            styles.subtext,
+                                            compact && styles.subtextCompact,
+                                            {
+                                                color:
+                                                    item.positionsGained > 0
+                                                        ? GAINED_COLOR
+                                                        : Colors.primary,
+                                                marginLeft: item.subtext
+                                                    ? Spacing.xs
+                                                    : 0,
+                                            },
+                                        ]}
+                                    >
+                                        {item.positionsGained > 0
+                                            ? `▲${item.positionsGained}`
+                                            : `▼${Math.abs(item.positionsGained)}`}
+                                    </AppText>
+                                )}
+                            </View>
                         )}
                     </View>
 
@@ -94,6 +132,17 @@ const styles = StyleSheet.create({
     driverContainer: {
         flex: 1,
         paddingRight: Spacing.sm,
+    },
+    driverRow: {
+        flexDirection: "row",
+        alignItems: "center",
+    },
+    subtextRow: {
+        flexDirection: "row",
+        alignItems: "baseline",
+    },
+    fastestLapIcon: {
+        marginLeft: Spacing.xs,
     },
     driver: {
         fontSize: 15,
