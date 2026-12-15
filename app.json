@@ -3,7 +3,7 @@
     "scheme": "apextrackers",
     "name": "ApexTracker",
     "slug": "ApexTracker",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "platforms": ["ios", "android"],
     "icon": "./assets/icon.png",
