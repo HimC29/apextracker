@@ -18,22 +18,22 @@ A small Formula 1 companion app — race results, championship standings, schedu
 
 Grab the latest APK from [GitHub Releases](https://github.com/HimC29/apextracker/releases), open it on your phone, and tap **Install**. If Android blocks it, allow installs from your browser or Files app in Settings, then try again.
 
-This is a sideloaded preview build, not a Play Store release — yet. An internet connection is needed for live race data. GitHub Releases currently hosts v1.0.0; the v1.0.1 icon fix below has been built with EAS and tested on a real Android device, and will replace it there when published. There is no iOS build yet.
+This is a sideloaded preview build, not a Play Store release — yet. An internet connection is needed for live race data. There is no iOS build yet.
 
 ## Features
 
 - **Home** — upcoming race, a podium preview of the last race, and the top 3 in the drivers' standings. Tap a card to jump to the full screen.
-- **Latest** — the full classification from the most recent race: constructor, finishing time or laps down, and points.
+- **Latest** — the full classification from the most recent race: constructor, positions gained/lost, a fastest-lap marker, finishing time or laps down, and points. Retired drivers are greyed out.
 - **Standings** — full Driver and Constructor championship standings, switchable with one tap.
 - **Calendar** — any season from 1950 to today, with the next race highlighted and auto-scrolled into view (current season). Expand a race to see session times in your local timezone (2007 onward).
-- **History** — browse finished races by season and view race classifications or qualifying times (best of Q1–Q3). Before the first race of a season, it defaults to last season.
+- **History** — browse finished races by season and view race classifications (positions gained/lost, fastest-lap marker, laps down for lapped finishers, retired drivers greyed out) or qualifying times (best of Q1–Q3). Results are cached per season/round/session, so revisiting a race or toggling Race/Qualifying is instant. Before the first race of a season, it defaults to last season.
 
 The app follows your phone's light/dark setting, and every screen supports pull-to-refresh.
 
 ## Tech stack
 
 - **React Native + Expo** (SDK 58) with **Expo Router** tab navigation
-- **Data:** `F1Context` + hooks (`useFetch`, `useCalendar`, `useSessionResults`) over a small Jolpica (Ergast-compatible) API client in `services/f1Api.js`
+- **Data:** `F1Context` + hooks (`useFetch`, `useCalendar`, `useSessionResults` with in-memory per-session result caching) over a small Jolpica (Ergast-compatible) API client in `services/f1Api.js`
 - **Theming:** centralized light/dark palettes in `constants/Theme.js`, applied via `useTheme`
 
 | Folder                | What's in it                                                      |
@@ -55,7 +55,7 @@ npm start
 
 Then scan the QR code with **Expo Go**, press `a` for the Android emulator, or `i` for the iOS simulator.
 
-Checks: `npm run lint` and `npx expo-doctor`.
+Checks: `npm run lint`, `npm run format` (Prettier), and `npx expo-doctor`.
 
 ## Building with EAS
 
@@ -69,6 +69,16 @@ npx eas-cli@latest build --platform android --profile preview
 `preview` produces an installable APK; `production` produces store-ready builds and auto-increments the build number. A build typically takes around 15 minutes (queue plus compile) — that's normal.
 
 ## Changelog
+
+### v1.1.0
+
+New race-results details and faster History browsing.
+
+- Positions gained/lost shown next to the constructor in Latest and History race results, with the fastest-lap holder marked by a purple stopwatch icon
+- Lapped finishers now show how many laps down they are (`+1 LAP` / `+2 LAPS`) instead of a generic “Lapped”
+- Retired drivers are greyed out in race classifications, with their points and retirement status kept readable
+- History results are cached per season/round/session (and the other session is prefetched), so revisiting a race or toggling Race/Qualifying is instant with no blank loading screen; pull-to-refresh also refreshes the calendar
+- Developer: codebase formatted with Prettier (`npm run format`); no behavior changes from formatting
 
 ### v1.0.1
 
