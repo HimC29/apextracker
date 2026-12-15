@@ -18,7 +18,7 @@ A small Formula 1 companion app — race results, championship standings, schedu
 
 Grab the latest APK from [GitHub Releases](https://github.com/HimC29/apextracker/releases), open it on your phone, and tap **Install**. If Android blocks it, allow installs from your browser or Files app in Settings, then try again.
 
-This is a sideloaded preview build, not a Play Store release — yet. An internet connection is needed for live race data. The iOS build is still in progress.
+This is a sideloaded preview build, not a Play Store release — yet. An internet connection is needed for live race data. GitHub Releases currently hosts v1.0.0; the v1.0.1 icon fix below has been built with EAS and tested on a real Android device, and will replace it there when published. There is no iOS build yet.
 
 ## Features
 
@@ -66,9 +66,17 @@ npx eas-cli@latest login
 npx eas-cli@latest build --platform android --profile preview
 ```
 
-`preview` produces an installable APK; `production` produces store-ready builds and auto-increments the build number. A first build on the free plan can sit in the queue for a while — that's normal.
+`preview` produces an installable APK; `production` produces store-ready builds and auto-increments the build number. A build typically takes around 15 minutes (queue plus compile) — that's normal.
 
 ## Changelog
+
+### v1.0.1
+
+Bug-fix release for the app icon.
+
+- Fixed the home-screen icon artwork touching the edges on Android: shrank the adaptive foreground/monochrome artwork so it sits inside the safe zone with padding after the launcher's viewport zoom
+- Regenerated the iOS/legacy icon and splash screen, centered on the `#1C1C22` background
+- Built with EAS (`preview`) and verified on a real Android device
 
 ### v1.0.0
 
