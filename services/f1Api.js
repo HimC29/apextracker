@@ -93,6 +93,8 @@ function mapRaceResults(race) {
                 points: r.points,
                 positionsGained: gained !== 0 ? gained : null,
                 hasFastestLap: r.FastestLap?.rank === "1",
+                // Anything not a classified finisher (Finished/Lapped) counts as retired.
+                retired: r.status !== "Finished" && r.status !== "Lapped",
             };
         }),
     };

@@ -31,13 +31,27 @@ function Leaderboard({ label, items = [], compact = false }) {
                         },
                     ]}
                 >
-                    <AppText style={[styles.pos, compact && styles.posCompact]}>
+                    <AppText
+                        style={[
+                            styles.pos,
+                            compact && styles.posCompact,
+                            // Retired drivers are greyed out; the status text on the right stays full contrast.
+                            item.retired && { color: theme.iconColor },
+                        ]}
+                    >
                         {item.pos}
                     </AppText>
 
                     <View style={styles.driverContainer}>
                         <View style={styles.driverRow}>
-                            <AppText style={styles.driver}>
+                            <AppText
+                                style={[
+                                    styles.driver,
+                                    item.retired && {
+                                        color: theme.iconColor,
+                                    },
+                                ]}
+                            >
                                 {item.driver}
                             </AppText>
                             {item.hasFastestLap && (

@@ -143,6 +143,7 @@ const History = () => {
                           subtext: result.constructor,
                           positionsGained: result.positionsGained,
                           hasFastestLap: result.hasFastestLap,
+                          retired: result.retired,
                           rightText: `${result.points} pts`,
                           rightSubtext: result.time,
                       }
