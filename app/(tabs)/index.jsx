@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import Constants from "expo-constants";
 
 import { useTheme } from "../../hooks/useTheme";
 import { Spacing, Colors } from "../../constants/Theme";
@@ -28,6 +29,7 @@ const Index = () => {
     // Switch to a two-column layout on tablet-sized screens.
     const isTablet = width >= 768;
     const router = useRouter();
+    const appVersion = Constants.expoConfig?.version;
 
     const {
         nextRace,
@@ -173,6 +175,16 @@ const Index = () => {
                     >
                         Not affiliated with F1 or FIA
                     </AppText>
+                    {appVersion && (
+                        <AppText
+                            style={[
+                                styles.footerText,
+                                { color: theme.iconColor },
+                            ]}
+                        >
+                            v{appVersion}
+                        </AppText>
+                    )}
                 </View>
             </RefreshScrollView>
         </SafeAreaView>
