@@ -7,9 +7,9 @@ import { Spacing } from "../../constants/Theme";
 import { useTheme } from "../../hooks/useTheme";
 import { useCalendar } from "../../hooks/useCalendar";
 import {
-    getConstructorStandings,
-    getDriverStandings,
-} from "../../services/f1Api";
+    CONSTRUCTORS_FROM_YEAR,
+    useStandingsFor,
+} from "../../hooks/useStandings";
 import AppText from "../../components/AppText";
 import Leaderboard from "../../components/Leaderboard";
 import RetryButton from "../../components/RetryButton";
@@ -30,9 +30,6 @@ const TAB_OPTIONS = [
     { label: "Drivers", value: "drivers" },
     { label: "Constructors", value: "constructors" },
 ];
-// The Constructors' Championship only began in 1958.
-const CONSTRUCTORS_FROM_YEAR = 1958;
-
 // Points can be fractional in half-points eras, so round away
 // floating-point noise when formatting the gap to the leader.
 const formatGap = (gap) => String(Math.round(gap * 10) / 10);
@@ -46,108 +43,6 @@ const gapToLeader = (list, pts) => {
     if (gap === 0) return "Leader";
     return gap > 0 ? `-${formatGap(gap)} pts` : undefined;
 };
-
-async function fetchStandings(kind, year, round) {
-    // No constructors' championship existed before 1958.
-    if (kind === "constructors" && Number(year) < CONSTRUCTORS_FROM_YEAR)
-        return [];
-    return kind === "drivers"
-        ? getDriverStandings(year, round)
-        : getConstructorStandings(year, round);
-}
-
-// Module-level so the cache survives hook unmounts when navigating between screens.
-const standingsCache = {};
-
-// Standings after a specific round, cached per year/round/kind so
-// revisiting a selection is served instantly instead of refetching.
-function useStandingsFor(kind, year, round) {
-    const key = `${year}/${round}/${kind}`;
-    const [state, setState] = useState(() => ({
-        key,
-        standings: standingsCache[key] ?? [],
-        loading: round != null && !(key in standingsCache),
-        error: null,
-    }));
-    const requestIdRef = useRef(0);
-
-    const fetchForRound = useCallback(
-        async (forceRefresh = false) => {
-            // Invalidate any in-flight request so an older selection cannot resolve over this one.
-            const requestId = ++requestIdRef.current;
-
-            if (round == null) {
-                setState({ key, standings: [], loading: false, error: null });
-                return;
-            }
-
-            // Warm the cache for the other championship of the same round,
-            // since switching Drivers/Constructors is the common next tap.
-            const warmOtherCache = () => {
-                const otherKind =
-                    kind === "drivers" ? "constructors" : "drivers";
-                const otherKey = `${year}/${round}/${otherKind}`;
-                if (otherKey in standingsCache) return;
-                fetchStandings(otherKind, year, round)
-                    .then((otherResult) => {
-                        standingsCache[otherKey] = otherResult;
-                    })
-                    .catch(() => {});
-            };
-
-            if (!forceRefresh && key in standingsCache) {
-                setState({
-                    key,
-                    standings: standingsCache[key],
-                    loading: false,
-                    error: null,
-                });
-                setTimeout(warmOtherCache, 0);
-                return;
-            }
-
-            setState({ key, standings: [], loading: true, error: null });
-
-            try {
-                const result = await fetchStandings(kind, year, round);
-                standingsCache[key] = result;
-                if (requestId === requestIdRef.current) {
-                    setState({
-                        key,
-                        standings: result,
-                        loading: false,
-                        error: null,
-                    });
-                }
-                warmOtherCache();
-            } catch (error) {
-                if (requestId === requestIdRef.current) {
-                    setState({ key, standings: [], loading: false, error });
-                }
-            }
-        },
-        [key, kind, round, year],
-    );
-
-    useEffect(() => {
-        // Fetch-on-mount synchronizes with an external API; the synchronous setState in fetchForRound is intentional.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        fetchForRound(false);
-    }, [fetchForRound]);
-
-    const refetch = useCallback(() => fetchForRound(true), [fetchForRound]);
-
-    // State may still describe the previous selection for one render, so expose only the requested standings.
-    const isCurrent = state.key === key;
-    return {
-        standings: isCurrent ? state.standings : (standingsCache[key] ?? []),
-        loading: isCurrent
-            ? state.loading
-            : round != null && !(key in standingsCache),
-        error: isCurrent ? state.error : null,
-        refetch,
-    };
-}
 
 const Standings = () => {
     const theme = useTheme();

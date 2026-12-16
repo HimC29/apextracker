@@ -1,12 +1,13 @@
 // Fetches race, sprint, or qualifying results for a selected season and round.
 // Results are cached per session so revisiting a race (or toggling
 // sessions) is served instantly instead of refetching.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback } from "react";
 import {
     getQualifyingResults,
     getRaceResults,
     getSprintResults,
 } from "../services/f1Api";
+import { useCachedFetch } from "./useCachedFetch";
 
 const SESSIONS = ["race", "sprint", "quali"];
 
@@ -45,79 +46,22 @@ function schedulePrefetch(year, round, session) {
 }
 
 export function useSessionResults(year, round, session) {
-    const key = cacheKey(year, round, session);
-    const [state, setState] = useState(() => ({
-        key,
-        data: resultsCache[key] ?? null,
-        loading: round != null && !(key in resultsCache),
-        error: null,
-    }));
-    const requestIdRef = useRef(0);
-
-    const fetchResults = useCallback(
-        async (forceRefresh = false) => {
-            // Invalidate any in-flight request so an older selection cannot resolve over this one.
-            const requestId = ++requestIdRef.current;
-
-            if (round == null) {
-                setState({ key, data: null, loading: false, error: null });
-                return;
-            }
-
-            // Serve from cache unless the caller explicitly asks for a refresh.
-            if (!forceRefresh && key in resultsCache) {
-                setState({
-                    key,
-                    data: resultsCache[key],
-                    loading: false,
-                    error: null,
-                });
-                schedulePrefetch(year, round, session);
-                return;
-            }
-
-            setState({ key, data: null, loading: true, error: null });
-
-            try {
-                const result = await fetchSession(year, round, session);
-                resultsCache[key] = result;
-                if (requestId === requestIdRef.current) {
-                    setState({
-                        key,
-                        data: result,
-                        loading: false,
-                        error: null,
-                    });
-                }
-                schedulePrefetch(year, round, session);
-            } catch (error) {
-                if (requestId === requestIdRef.current) {
-                    setState({
-                        key,
-                        data: null,
-                        loading: false,
-                        error,
-                    });
-                }
-            }
-        },
-        [key, round, session, year],
+    const fetcher = useCallback(
+        () => fetchSession(year, round, session),
+        [year, round, session],
+    );
+    // Both the cache-hit and network paths deferred the prefetch by a tick;
+    // that scheduling policy lives here, not in the shared engine.
+    const warmOtherSessions = useCallback(
+        () => schedulePrefetch(year, round, session),
+        [year, round, session],
     );
 
-    useEffect(() => {
-        fetchResults(false);
-    }, [fetchResults]);
-
-    const refetch = useCallback(() => fetchResults(true), [fetchResults]);
-
-    // State may still describe the previous selection for one render, so expose only the requested session.
-    const isCurrent = state.key === key;
-    return {
-        data: isCurrent ? state.data : (resultsCache[key] ?? null),
-        loading: isCurrent
-            ? state.loading
-            : round != null && !(key in resultsCache),
-        error: isCurrent ? state.error : null,
-        refetch,
-    };
+    return useCachedFetch({
+        cache: resultsCache,
+        cacheKey: cacheKey(year, round, session),
+        fetcher,
+        enabled: round != null,
+        onLoad: warmOtherSessions,
+    });
 }
