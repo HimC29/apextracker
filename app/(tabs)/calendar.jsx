@@ -1,13 +1,18 @@
 // Calendar tab: lets the user pick a season and highlights/auto-scrolls to the next race.
 import { useState, useCallback, useRef, useEffect } from "react";
-import { BackHandler, StyleSheet, View, Pressable } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { StyleSheet, View, Pressable } from "react-native";
 
 import { Spacing, Colors } from "../../constants/Theme";
+import { SelectorLayout } from "../../constants/layout";
+import { CURRENT_YEAR, YEAR_OPTIONS } from "../../constants/years";
 import { useTheme } from "../../hooks/useTheme";
 import { useCalendar } from "../../hooks/useCalendar";
+import { useSelectorDropdown } from "../../hooks/useSelectorDropdown";
+import { useScrollToTop } from "../../hooks/useScrollToTop";
+import { useRefreshing } from "../../hooks/useRefreshing";
 import AppText from "../../components/AppText";
 import Card from "../../components/Card";
+import DropdownButton from "../../components/DropdownButton";
 import SessionTimes from "../../components/SessionTimes";
 import SprintBadge from "../../components/SprintBadge";
 import RetryButton from "../../components/RetryButton";
@@ -18,20 +23,6 @@ import {
     formatLocalTime,
     localDateString,
 } from "../../utils/time";
-
-const CURRENT_YEAR = new Date().getFullYear();
-// The first world championship was 1950, so 1949 is the exclusive lower bound.
-const YEARS = Array.from({ length: CURRENT_YEAR - 1949 }, (_, i) =>
-    String(CURRENT_YEAR - i),
-);
-const YEAR_OPTIONS = YEARS.map((year) => ({ value: year, label: year }));
-
-const formatDate = (dateStr) =>
-    // Append midnight so the date is parsed in local time instead of UTC.
-    new Date(`${dateStr}T00:00:00`).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "long",
-    });
 
 function RaceCard({
     race,
@@ -45,6 +36,10 @@ function RaceCard({
         (session) => session.name === "Sprint",
     );
     const start = race.startsAt ? new Date(race.startsAt) : null;
+    // Append midnight so the date is parsed in local time instead of UTC.
+    const dateLabel = start
+        ? null
+        : formatLocalDate(new Date(`${race.date}T00:00:00`));
 
     return (
         <View onLayout={onLayout}>
@@ -102,7 +97,7 @@ function RaceCard({
                 <AppText style={styles.date}>
                     {start
                         ? `${formatLocalDate(start)} · ${formatLocalTime(start)}`
-                        : formatDate(race.date)}
+                        : dateLabel}
                 </AppText>
                 <SessionTimes
                     sessions={race.sessions}
@@ -118,30 +113,16 @@ function RaceCard({
 const Calendar = () => {
     const theme = useTheme();
     const [selectedYear, setSelectedYear] = useState(String(CURRENT_YEAR));
-    const [yearDropdownOpen, setYearDropdownOpen] = useState(false);
-    const [controlsHeight, setControlsHeight] = useState(64);
-    const [refreshing, setRefreshing] = useState(false);
-
-    // Android back button closes the open dropdown instead of leaving the tab.
-    useEffect(() => {
-        if (!yearDropdownOpen) return;
-        const subscription = BackHandler.addEventListener(
-            "hardwareBackPress",
-            () => {
-                setYearDropdownOpen(false);
-                return true;
-            },
-        );
-        return () => subscription.remove();
-    }, [yearDropdownOpen]);
+    const {
+        selector,
+        toggleSelector,
+        closeSelector,
+        dropdownTop,
+        onControlsLayout,
+    } = useSelectorDropdown(64);
 
     const { races, loading, error, refetch } = useCalendar(selectedYear);
-
-    const handleRefresh = useCallback(async () => {
-        setRefreshing(true);
-        await refetch();
-        setRefreshing(false);
-    }, [refetch]);
+    const { refreshing, handleRefresh } = useRefreshing(refetch);
 
     const today = localDateString();
 
@@ -150,7 +131,7 @@ const Calendar = () => {
             ? races.find((r) => r.date >= today)?.round
             : null;
 
-    const scrollRef = useRef(null);
+    const { scrollRef, scrollToTop } = useScrollToTop();
     const cardPos = useRef({}); // { [round]: { y, h } }
     const viewportH = useRef(0);
     const contentH = useRef(0);
@@ -172,7 +153,7 @@ const Calendar = () => {
 
         scrollRef.current?.scrollTo({ y: target, animated: false });
         scrolledForYear.current = selectedYear;
-    }, [nextRound, selectedYear]);
+    }, [nextRound, selectedYear, scrollRef]);
 
     useEffect(() => {
         if (loading || nextRound == null) return;
@@ -186,7 +167,7 @@ const Calendar = () => {
         cardPos.current = {};
         contentH.current = 0;
         scrolledForYear.current = null;
-        scrollRef.current?.scrollTo({ y: 0, animated: false });
+        scrollToTop();
         setSelectedYear(year);
     };
 
@@ -211,37 +192,25 @@ const Calendar = () => {
     };
 
     return (
-        <View style={[styles.screen, { backgroundColor: theme.background }]}>
-            <View
-                style={styles.controls}
-                onLayout={(e) => setControlsHeight(e.nativeEvent.layout.height)}
-            >
+        <View
+            style={[
+                SelectorLayout.screen,
+                { backgroundColor: theme.background },
+            ]}
+        >
+            <View style={SelectorLayout.controls} onLayout={onControlsLayout}>
                 <View
                     style={[
                         styles.yearBar,
                         { borderBottomColor: theme.border },
                     ]}
                 >
-                    <Pressable
-                        style={[
-                            styles.dropdownButton,
-                            { backgroundColor: theme.uiBackground },
-                        ]}
-                        onPress={() => setYearDropdownOpen((open) => !open)}
-                        accessibilityRole="button"
+                    <DropdownButton
+                        label={selectedYear}
                         accessibilityLabel={`Select year, currently ${selectedYear}`}
-                    >
-                        <AppText style={styles.dropdownText}>
-                            {selectedYear}
-                        </AppText>
-                        <Ionicons
-                            name={
-                                yearDropdownOpen ? "chevron-up" : "chevron-down"
-                            }
-                            size={16}
-                            color={theme.iconColor}
-                        />
-                    </Pressable>
+                        onPress={() => toggleSelector("year")}
+                        isOpen={selector === "year"}
+                    />
                 </View>
             </View>
 
@@ -298,23 +267,23 @@ const Calendar = () => {
                     ))}
             </RefreshScrollView>
 
-            {yearDropdownOpen && (
+            {selector && (
                 <Pressable
-                    style={styles.backdrop}
-                    onPress={() => setYearDropdownOpen(false)}
+                    style={SelectorLayout.backdrop}
+                    onPress={closeSelector}
                     accessibilityLabel="Dismiss"
                 />
             )}
-            {yearDropdownOpen && (
+            {selector === "year" && (
                 <SelectorDropdown
-                    top={controlsHeight + Spacing.md}
-                    onClose={() => setYearDropdownOpen(false)}
+                    top={dropdownTop}
+                    onClose={closeSelector}
                     title="Select year"
                     options={YEAR_OPTIONS}
                     selectedValue={selectedYear}
                     onSelect={(newYear) => {
                         handleYearChange(newYear);
-                        setYearDropdownOpen(false);
+                        closeSelector();
                     }}
                     searchPlaceholder="Search years"
                 />
@@ -326,42 +295,10 @@ const Calendar = () => {
 export default Calendar;
 
 const styles = StyleSheet.create({
-    screen: {
-        flex: 1,
-    },
-    // Above the dropdown backdrop so the year button stays tappable
-    // (pressing it again toggles the dropdown closed).
-    controls: {
-        zIndex: 3,
-        elevation: 3,
-    },
-    backdrop: {
-        position: "absolute",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        zIndex: 2,
-        elevation: 2,
-        backgroundColor: "rgba(0, 0, 0, 0.35)",
-    },
     yearBar: {
         paddingVertical: Spacing.md,
         paddingHorizontal: Spacing.ml,
         borderBottomWidth: 1,
-    },
-    dropdownButton: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        width: 108,
-        paddingHorizontal: Spacing.md,
-        paddingVertical: Spacing.sm,
-        borderRadius: 20,
-    },
-    dropdownText: {
-        fontWeight: "700",
-        fontSize: 13,
     },
     card: {
         marginBottom: 15,

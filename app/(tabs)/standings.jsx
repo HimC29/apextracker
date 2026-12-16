@@ -1,15 +1,19 @@
 // Standings tab: Driver/Constructor championship standings after any
 // selected round, switchable with one tap.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BackHandler, Pressable, StyleSheet, View } from "react-native";
+import { useCallback, useMemo, useState } from "react";
+import { Pressable, View } from "react-native";
 
-import { Spacing } from "../../constants/Theme";
+import { SelectorLayout } from "../../constants/layout";
+import { CURRENT_YEAR, YEAR_OPTIONS } from "../../constants/years";
 import { useTheme } from "../../hooks/useTheme";
 import { useCalendar } from "../../hooks/useCalendar";
 import {
     CONSTRUCTORS_FROM_YEAR,
     useStandingsFor,
 } from "../../hooks/useStandings";
+import { useSelectorDropdown } from "../../hooks/useSelectorDropdown";
+import { useScrollToTop } from "../../hooks/useScrollToTop";
+import { useRefreshing } from "../../hooks/useRefreshing";
 import AppText from "../../components/AppText";
 import Leaderboard from "../../components/Leaderboard";
 import RetryButton from "../../components/RetryButton";
@@ -20,12 +24,6 @@ import DropdownButton from "../../components/DropdownButton";
 import SprintBadge from "../../components/SprintBadge";
 import { formatLocalDay, localDateString } from "../../utils/time";
 
-const CURRENT_YEAR = new Date().getFullYear();
-// The first world championship was 1950, so 1949 is the exclusive lower bound.
-const YEARS = Array.from({ length: CURRENT_YEAR - 1949 }, (_, i) =>
-    String(CURRENT_YEAR - i),
-);
-const YEAR_OPTIONS = YEARS.map((year) => ({ value: year, label: year }));
 const TAB_OPTIONS = [
     { label: "Drivers", value: "drivers" },
     { label: "Constructors", value: "constructors" },
@@ -49,23 +47,14 @@ const Standings = () => {
     const [tab, setTab] = useState("drivers");
     const [year, setYear] = useState(String(CURRENT_YEAR));
     const [round, setRound] = useState(null);
-    const [selector, setSelector] = useState(null);
-    const [controlsHeight, setControlsHeight] = useState(96);
-    const [refreshing, setRefreshing] = useState(false);
-    const scrollRef = useRef(null);
-
-    // Android back button closes the open dropdown instead of leaving the tab.
-    useEffect(() => {
-        if (!selector) return;
-        const subscription = BackHandler.addEventListener(
-            "hardwareBackPress",
-            () => {
-                setSelector(null);
-                return true;
-            },
-        );
-        return () => subscription.remove();
-    }, [selector]);
+    const {
+        selector,
+        toggleSelector,
+        closeSelector,
+        dropdownTop,
+        onControlsLayout,
+    } = useSelectorDropdown(96);
+    const { scrollRef, scrollToTop } = useScrollToTop();
 
     const {
         races,
@@ -112,10 +101,6 @@ const Standings = () => {
         refetch: constructorRefetch,
     } = useStandingsFor("constructors", year, effectiveRound);
 
-    const scrollToTop = useCallback(() => {
-        scrollRef.current?.scrollTo({ y: 0, animated: false });
-    }, []);
-
     const handleYearChange = useCallback(
         (newYear) => {
             setYear(newYear);
@@ -150,18 +135,14 @@ const Standings = () => {
         ? "Driver Standings"
         : "Constructor Standings";
 
-    const handleRefresh = useCallback(async () => {
-        setRefreshing(true);
-        try {
-            // Refresh the calendar too, so a newly finished race can be picked.
-            await Promise.all([
-                refetchCalendar(),
-                isDriverStandings ? driverRefetch() : constructorRefetch(),
-            ]);
-        } finally {
-            setRefreshing(false);
-        }
+    const refreshStandings = useCallback(async () => {
+        // Refresh the calendar too, so a newly finished race can be picked.
+        await Promise.all([
+            refetchCalendar(),
+            isDriverStandings ? driverRefetch() : constructorRefetch(),
+        ]);
     }, [constructorRefetch, driverRefetch, isDriverStandings, refetchCalendar]);
+    const { refreshing, handleRefresh } = useRefreshing(refreshStandings);
 
     const raceOptions = useMemo(
         () =>
@@ -204,19 +185,24 @@ const Standings = () => {
           }));
 
     return (
-        <View style={[styles.screen, { backgroundColor: theme.background }]}>
-            <View
-                style={styles.controls}
-                onLayout={(e) => setControlsHeight(e.nativeEvent.layout.height)}
-            >
-                <View style={[styles.bar, { borderBottomColor: theme.border }]}>
-                    <View style={styles.toolbarRow}>
+        <View
+            style={[
+                SelectorLayout.screen,
+                { backgroundColor: theme.background },
+            ]}
+        >
+            <View style={SelectorLayout.controls} onLayout={onControlsLayout}>
+                <View
+                    style={[
+                        SelectorLayout.bar,
+                        { borderBottomColor: theme.border },
+                    ]}
+                >
+                    <View style={SelectorLayout.toolbarRow}>
                         <DropdownButton
                             label={year}
                             accessibilityLabel={`Select year, currently ${year}`}
-                            onPress={() =>
-                                setSelector(selector === "year" ? null : "year")
-                            }
+                            onPress={() => toggleSelector("year")}
                             isOpen={selector === "year"}
                         />
                         <DropdownButton
@@ -231,9 +217,7 @@ const Standings = () => {
                                       : "No races"
                             }
                             accessibilityLabel={`Select race, currently ${selectedRace?.raceName ?? "none"}`}
-                            onPress={() =>
-                                setSelector(selector === "race" ? null : "race")
-                            }
+                            onPress={() => toggleSelector("race")}
                             disabled={!finishedRaces.length}
                             wide
                             opacity={finishedRaces.length ? 1 : 0.5}
@@ -244,7 +228,7 @@ const Standings = () => {
 
                 <View
                     style={[
-                        styles.toggleBar,
+                        SelectorLayout.toggleBar,
                         { borderBottomColor: theme.border },
                     ]}
                 >
@@ -289,22 +273,22 @@ const Standings = () => {
 
             {selector && (
                 <Pressable
-                    style={styles.backdrop}
-                    onPress={() => setSelector(null)}
+                    style={SelectorLayout.backdrop}
+                    onPress={closeSelector}
                     accessibilityLabel="Dismiss"
                 />
             )}
             {selector === "year" && (
                 <SelectorDropdown
                     key="year"
-                    top={controlsHeight + Spacing.md}
-                    onClose={() => setSelector(null)}
+                    top={dropdownTop}
+                    onClose={closeSelector}
                     title="Select year"
                     options={YEAR_OPTIONS}
                     selectedValue={year}
                     onSelect={(newYear) => {
                         handleYearChange(newYear);
-                        setSelector(null);
+                        closeSelector();
                     }}
                     searchPlaceholder="Search years"
                 />
@@ -312,14 +296,14 @@ const Standings = () => {
             {selector === "race" && (
                 <SelectorDropdown
                     key="race"
-                    top={controlsHeight + Spacing.md}
-                    onClose={() => setSelector(null)}
+                    top={dropdownTop}
+                    onClose={closeSelector}
                     title="Select race"
                     options={raceOptions}
                     selectedValue={effectiveRound}
                     onSelect={(newRound) => {
                         handleRaceChange(newRound);
-                        setSelector(null);
+                        closeSelector();
                     }}
                     searchPlaceholder="Search by GP, circuit, or round"
                 />
@@ -329,40 +313,3 @@ const Standings = () => {
 };
 
 export default Standings;
-
-const styles = StyleSheet.create({
-    screen: {
-        flex: 1,
-    },
-    // Above the dropdown backdrop so the toolbar buttons stay tappable
-    // (pressing the same button toggles its dropdown closed).
-    controls: {
-        zIndex: 3,
-        elevation: 3,
-    },
-    backdrop: {
-        position: "absolute",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        zIndex: 2,
-        elevation: 2,
-        backgroundColor: "rgba(0, 0, 0, 0.35)",
-    },
-    bar: {
-        // Compact bars leave more room for the standings list.
-        paddingVertical: Spacing.xs,
-        borderBottomWidth: 1,
-    },
-    toolbarRow: {
-        flexDirection: "row",
-        gap: Spacing.sm,
-        paddingHorizontal: Spacing.ml,
-    },
-    toggleBar: {
-        paddingHorizontal: Spacing.ml,
-        paddingVertical: Spacing.xs,
-        borderBottomWidth: 1,
-    },
-});
